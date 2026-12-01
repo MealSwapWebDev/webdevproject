@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { getAllPosts } from "../../Services/PostService.js";
 import FeedList from "./FeedList.jsx";
 import Navbar from "../Navigation/Navbar.jsx";
-import CreatePost from "../CreatePost/CreatePost.jsx"
 
 /**
  * The Home component, which displays the feed of meals and allows users to filter, search, like, and request swaps for meals.
@@ -17,7 +16,6 @@ function Home() {
   const [likes, setLikes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showCreatePost, setShowCreatePost] = useState(false);
 
   // Load posts from Parse when component mounts
   useEffect(() => {
@@ -121,16 +119,6 @@ function Home() {
       <p>See what people are cooking around campus!</p>
 
       <hr />
-
-    <button onClick={() => setShowCreatePost(!showCreatePost)}>
-      {showCreatePost ? "Cancel" : "+ Create Post"}
-    </button>
-
-    <hr />
-
-    {showCreatePost && (
-      <CreatePost />
-    )}
 
       <label htmlFor="dietary-filter">Filter Meals: </label>
 
