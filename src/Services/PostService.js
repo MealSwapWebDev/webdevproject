@@ -4,7 +4,7 @@ const Post = Parse.Object.extend("Post");
 
 // CREATE - create a new post
 export const createPost = async ({
-  userID, // In the future, we may want to get the userId from the current user session and make this a pointer to the _User class instead of a string.
+  userId, // In the future, we may want to get the userId from the current user session and make this a pointer to the _User class instead of a string.
   cookName,
   location,
   mealId,
@@ -17,12 +17,12 @@ export const createPost = async ({
   transactionType,
   swapPreference,
 }) => {
-  if (!userID) {
-    throw new Error("userID is required to create a post.");
+  if (!userId) {
+    throw new Error("userId is required to create a post.");
   }
 
   const post = new Post({
-    userID,
+    userId,
     cookName,
     location,
     mealId,
