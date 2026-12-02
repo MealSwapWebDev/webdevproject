@@ -9,6 +9,7 @@ export default function FeedPost({
   isLiked,
 }) {
   const postId = post.id;
+  const ownerId = post.get("userId") || null;
   const cookName = post.get("cookName") || "Unknown cook";
   const location = post.get("location") || "";
   const imageUrl = post.get("imageUrl") || null;
@@ -43,6 +44,7 @@ export default function FeedPost({
 
       <PostActions
         postId={postId}
+        ownerId={ownerId}
         cookName={cookName}
         isLiked={isLiked}
         onLike={onLike}
