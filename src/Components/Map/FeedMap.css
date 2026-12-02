@@ -1,0 +1,118 @@
+/* Sizing/position (sticky, height) is controlled by the .feed-map-pane
+   wrapper in Feed.css so it can flex between the side-by-side and
+   stacked/resizable layouts — this just fills whatever space it's given. */
+.feed-map {
+  width: 100%;
+  height: 100%;
+}
+
+.feed-map-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  z-index: 0;
+}
+
+/* Same desaturated-OSM treatment as the swap chat map, for visual
+   consistency between the two map features. */
+.feed-map-container .leaflet-tile {
+  filter: saturate(0.6) brightness(1.08) contrast(0.95);
+}
+
+.feed-map-container .leaflet-control-zoom {
+  border: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.feed-map-container .leaflet-control-zoom a {
+  color: #6b7280;
+}
+
+.feed-map-container .leaflet-control-attribution {
+  font-size: 0.65rem;
+  background: rgba(255, 255, 255, 0.7);
+  color: #9ca3af;
+}
+
+/* Pin states: hover bumps the size, selection changes the color — both
+   can apply at once. */
+.feed-map-dot-inner {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ea580c;
+  border: 2px solid white;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.feed-map-dot-inner.feed-map-dot-hovered {
+  width: 22px;
+  height: 22px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.feed-map-dot-inner.feed-map-dot-selected {
+  background: #2563eb;
+}
+
+.feed-map-empty {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: #6b7280;
+  text-align: center;
+}
+
+/* Minimal hover tooltip — just the title, no extra chrome. */
+.leaflet-tooltip {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Streamlined mini-card shown in the click popup. */
+.feed-map-popup .leaflet-popup-content {
+  margin: 0;
+  width: auto !important;
+}
+
+.feed-map-popup-card {
+  display: flex;
+  flex-direction: column;
+  width: 180px;
+}
+
+.feed-map-popup-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.feed-map-popup-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f4f6;
+  font-size: 1.5rem;
+}
+
+.feed-map-popup-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.feed-map-popup-cook {
+  color: #6b7280;
+}
+
+.feed-map-popup-tags {
+  color: #9ca3af;
+  font-size: 0.7rem;
+}

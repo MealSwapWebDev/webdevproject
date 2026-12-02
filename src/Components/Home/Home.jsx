@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import Parse from "parse";
 import { getAllPosts } from "../../Services/PostService.js";
@@ -6,6 +6,8 @@ import { createOrGetSwapSession } from "../../Services/SwapService.js";
 import FeedList from "./FeedList.jsx";
 import Navbar from "../Navigation/Navbar.jsx";
 import CreatePost from "../CreatePost/CreatePost.jsx"
+import FeedMap from "../Map/FeedMap.jsx";
+import "./Feed.css";
 
 /**
  * The Home component, which displays the feed of meals and allows users to filter, search, like, and request swaps for meals.
@@ -23,6 +25,40 @@ function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showCreatePost, setShowCreatePost] = useState(false);
+  const [hoveredPostId, setHoveredPostId] = useState(null);
+  const [selectedPostId, setSelectedPostId] = useState(null);
+
+  // Draggable split between the map and the card list when they're
+  // stacked (narrow viewport) — has no effect in the side-by-side layout.
+  const [mapPaneHeight, setMapPaneHeight] = useState(320);
+  const layoutRef = useRef(null);
+  const isDraggingRef = useRef(false);
+
+  const handleResizeStart = useCallback((e) => {
+    e.preventDefault();
+    isDraggingRef.current = true;
+  }, []);
+
+  useEffect(() => {
+    const handlePointerMove = (e) => {
+      if (!isDraggingRef.current || !layoutRef.current) return;
+      const rect = layoutRef.current.getBoundingClientRect();
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const newHeight = Math.min(Math.max(clientY - rect.top, 160), rect.height - 160);
+      setMapPaneHeight(newHeight);
+    };
+
+    const handlePointerUp = () => {
+      isDraggingRef.current = false;
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+    };
+  }, []);
 
   // Load posts from Parse when component mounts
   useEffect(() => {
@@ -203,12 +239,41 @@ function Home() {
 
       <hr />
 
-    <FeedList 
-      meals={filteredMeals} 
-      likes={likes} 
-      onLike={handleLike} 
-      onRequestSwap={handleSwapRequest} 
-    />
+      <div
+        className="feed-layout"
+        ref={layoutRef}
+        style={{ "--map-pane-height": `${mapPaneHeight}px` }}
+      >
+        <div className="feed-map-pane">
+          <FeedMap
+            posts={filteredMeals}
+            hoveredPostId={hoveredPostId}
+            onHoverPost={setHoveredPostId}
+            selectedPostId={selectedPostId}
+            onSelectPost={setSelectedPostId}
+          />
+        </div>
+
+        <div
+          className="feed-resize-handle"
+          onPointerDown={handleResizeStart}
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Resize map and card list"
+        />
+
+        <div className="feed-posts-pane">
+          <FeedList
+            meals={filteredMeals}
+            likes={likes}
+            onLike={handleLike}
+            onRequestSwap={handleSwapRequest}
+            hoveredPostId={hoveredPostId}
+            onHoverPost={setHoveredPostId}
+            selectedPostId={selectedPostId}
+          />
+        </div>
+      </div>
   </div>
   );
 }
