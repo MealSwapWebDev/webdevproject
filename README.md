@@ -7,7 +7,7 @@
 
 Deployed on Vercel with automatic CI/CD: pushes to `main` deploy to production, and every pull request gets its own preview URL.
 
-- **Live URL:** _add once the Vercel project is linked_
+- **Live URL:** https://webdevproject-jet.vercel.app
 - Build command: `npm run build` (Vite) · Output directory: `dist`
 - `vercel.json` adds a SPA rewrite so client-side routes (e.g. `/Profile/1`) work on refresh/direct load.
 
