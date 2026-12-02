@@ -64,7 +64,7 @@ export default function SwapMap({
         center={[center.lat, center.lng]}
         zoom={14}
         zoomControl={false}
-        scrollWheelZoom={false}
+        scrollWheelZoom
         className="swap-map-container"
       >
         <ZoomControl position="bottomright" />
