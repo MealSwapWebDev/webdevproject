@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, ZoomControl } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "../../utils/leafletIconFix.js";
@@ -13,14 +13,26 @@ const dotIcon = (color) =>
   L.divIcon({
     className: "swap-map-dot",
     html: `<span style="background:${color}"></span>`,
-    iconSize: [18, 18],
-    iconAnchor: [9, 9],
+    iconSize: [16, 16],
+    iconAnchor: [8, 8],
   });
 
-const YOU_ICON = dotIcon("#2563eb");
-const THEM_ICON = dotIcon("#dc2626");
-const MIDPOINT_ICON = dotIcon("#16a34a");
-const MEETUP_ICON = dotIcon("#9333ea");
+const YOU_COLOR = "#2563eb";
+const THEM_COLOR = "#dc2626";
+const MIDPOINT_COLOR = "#16a34a";
+const MEETUP_COLOR = "#9333ea";
+
+const YOU_ICON = dotIcon(YOU_COLOR);
+const THEM_ICON = dotIcon(THEM_COLOR);
+const MIDPOINT_ICON = dotIcon(MIDPOINT_COLOR);
+const MEETUP_ICON = dotIcon(MEETUP_COLOR);
+
+const LegendDot = ({ color, label }) => (
+  <span className="swap-map-legend-item">
+    <span className="swap-map-legend-dot" style={{ background: color }} />
+    {label}
+  </span>
+);
 
 /**
  * Interactive meetup-location picker for a swap chat.
@@ -51,11 +63,16 @@ export default function SwapMap({
       <MapContainer
         center={[center.lat, center.lng]}
         zoom={14}
+        zoomControl={false}
+        scrollWheelZoom={false}
         className="swap-map-container"
       >
+        <ZoomControl position="bottomright" />
+
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution="Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ"
+          url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+          maxZoom={16}
         />
 
         <Marker
@@ -101,26 +118,30 @@ export default function SwapMap({
         )}
       </MapContainer>
 
-      {!myLocation && (
-        <p className="swap-map-hint">Drag your pin (blue) to set your location.</p>
-      )}
+      <div className="swap-map-legend">
+        <LegendDot color={YOU_COLOR} label="You" />
+        {otherLocation && <LegendDot color={THEM_COLOR} label={otherUserName || "Them"} />}
+        {midpoint && !meetup && <LegendDot color={MIDPOINT_COLOR} label="Halfway point" />}
+        {meetup && <LegendDot color={MEETUP_COLOR} label="Meetup spot" />}
+      </div>
 
-      {midpoint && !meetup && (
-        <button
-          type="button"
-          className="swap-map-confirm-btn"
-          onClick={() => onConfirmMeetup(midpoint.lat, midpoint.lng)}
-        >
-          Set meetup spot at halfway point
-        </button>
-      )}
+      <div className="swap-map-action">
+        {!myLocation && <p className="swap-map-hint">Drag your pin to set your location.</p>}
 
-      {meetup && (
-        <p className="swap-map-hint">
-          Meetup spot confirmed (purple pin) — drag it to a specific nearby
-          public spot if you'd like to adjust it.
-        </p>
-      )}
+        {midpoint && !meetup && (
+          <button
+            type="button"
+            className="swap-map-confirm-btn"
+            onClick={() => onConfirmMeetup(midpoint.lat, midpoint.lng)}
+          >
+            Set meetup spot at halfway point
+          </button>
+        )}
+
+        {meetup && (
+          <p className="swap-map-hint">Meetup confirmed — drag its pin to adjust.</p>
+        )}
+      </div>
     </div>
   );
 }
