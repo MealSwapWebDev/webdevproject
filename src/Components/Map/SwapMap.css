@@ -13,6 +13,12 @@
   z-index: 0;
 }
 
+/* Full OSM detail (street names, zoom to 19) stays, but toned down a bit
+   so it reads calmer than the default bright/saturated style. */
+.swap-map-container .leaflet-tile {
+  filter: saturate(0.6) brightness(1.08) contrast(0.95);
+}
+
 /* Quieter zoom control, tucked out of the way */
 .swap-map-container .leaflet-control-zoom {
   border: none;
