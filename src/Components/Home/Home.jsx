@@ -3,6 +3,8 @@ import { getAllPosts } from "../../Services/PostService.js";
 import FeedList from "./FeedList.jsx";
 import Navbar from "../Navigation/Navbar.jsx";
 import CreatePost from "../CreatePost/CreatePost.jsx"
+import FeedMap from "../Map/FeedMap.jsx";
+import "./Feed.css";
 
 /**
  * The Home component, which displays the feed of meals and allows users to filter, search, like, and request swaps for meals.
@@ -18,6 +20,7 @@ function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showCreatePost, setShowCreatePost] = useState(false);
+  const [hoveredPostId, setHoveredPostId] = useState(null);
 
   // Load posts from Parse when component mounts
   useEffect(() => {
@@ -168,12 +171,22 @@ function Home() {
 
       <hr />
 
-    <FeedList 
-      meals={filteredMeals} 
-      likes={likes} 
-      onLike={handleLike} 
-      onRequestSwap={handleSwapRequest} 
-    />
+      <div className="feed-layout">
+        <FeedList
+          meals={filteredMeals}
+          likes={likes}
+          onLike={handleLike}
+          onRequestSwap={handleSwapRequest}
+          hoveredPostId={hoveredPostId}
+          onHoverPost={setHoveredPostId}
+        />
+
+        <FeedMap
+          posts={filteredMeals}
+          hoveredPostId={hoveredPostId}
+          onHoverPost={setHoveredPostId}
+        />
+      </div>
   </div>
   );
 }
