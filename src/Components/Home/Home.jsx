@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import Parse from "parse";
 import { getAllPosts } from "../../Services/PostService.js";
+import { createOrGetSwapSession } from "../../Services/SwapService.js";
 import FeedList from "./FeedList.jsx";
 import Navbar from "../Navigation/Navbar.jsx";
 import CreatePost from "../CreatePost/CreatePost.jsx"
@@ -11,6 +14,8 @@ import "./Feed.css";
  * @returns {JSX.Element} The Home component.
  */
 function Home() {
+  const navigate = useNavigate();
+
   // State variables
   const [posts, setPosts] = useState([]);
   const [filter, setFilter] = useState("All");
@@ -96,9 +101,39 @@ function Home() {
     }
   };
 
-  // Add or verify this handler in Feed.js:
-  const handleSwapRequest = (postId, cookName) => {
-    alert(`Swap request sent to ${cookName} for meal ID ${postId}!`);
+  // Starts (or reopens) a swap chat with the post's owner, then takes the
+  // user straight into it.
+  const handleSwapRequest = async (postId, cookName, ownerId) => {
+    const currentUser = Parse.User.current();
+
+    if (!currentUser) {
+      alert("Please log in to request a swap.");
+      return;
+    }
+
+    if (!ownerId) {
+      alert(`Sorry, ${cookName}'s post isn't linked to a user account yet, so a swap chat can't be started.`);
+      return;
+    }
+
+    if (ownerId === currentUser.id) {
+      alert("You can't request a swap on your own post.");
+      return;
+    }
+
+    try {
+      const session = await createOrGetSwapSession({
+        postId,
+        requesterId: currentUser.id,
+        requesterName: currentUser.get("firstName") || currentUser.get("username") || "A user",
+        ownerId,
+        ownerName: cookName,
+      });
+      navigate(`/messages/${session.id}`);
+    } catch (swapError) {
+      console.error("Error starting swap chat:", swapError);
+      alert("Could not start a swap chat. Please try again.");
+    }
   };
 
   // Filter posts using fileds from parse post objects
