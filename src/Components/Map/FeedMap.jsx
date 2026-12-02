@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { MapContainer, TileLayer, Marker, Popup, ZoomControl, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, Tooltip, ZoomControl, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "../../utils/leafletIconFix.js";
@@ -9,13 +9,21 @@ import "./FeedMap.css";
 const DEFAULT_CENTER = { lat: 41.7001, lng: -86.2379 }; // Notre Dame campus
 const DEFAULT_ZOOM = 14;
 
-const pinIcon = (highlighted) =>
-  L.divIcon({
+// Hover bumps the size as a "you're looking at this one" cue; selection
+// changes the color as a persistent "this one's open" cue. Both can apply
+// at once (bigger AND blue).
+const pinIcon = ({ hovered, selected }) => {
+  const classes = ["feed-map-dot-inner"];
+  if (hovered) classes.push("feed-map-dot-hovered");
+  if (selected) classes.push("feed-map-dot-selected");
+
+  return L.divIcon({
     className: "feed-map-dot",
-    html: `<span class="${highlighted ? "feed-map-dot-highlighted" : ""}"></span>`,
-    iconSize: highlighted ? [22, 22] : [16, 16],
-    iconAnchor: highlighted ? [11, 11] : [8, 8],
+    html: `<span class="${classes.join(" ")}"></span>`,
+    iconSize: hovered ? [22, 22] : [16, 16],
+    iconAnchor: hovered ? [11, 11] : [8, 8],
   });
+};
 
 // Keeps the map framed around whichever pins are currently visible (e.g.
 // after the dietary-tag filter or search narrows the list).
@@ -41,11 +49,19 @@ function FitBoundsToPoints({ points }) {
 
 /**
  * Airbnb-style companion map for the feed: one pin per currently-visible
- * post that has a geoLocation set. Hovering/clicking a pin highlights the
- * matching card (and vice versa, driven by the hoveredPostId/onHoverPost
- * props shared with FeedList).
+ * post that has a geoLocation set.
+ * - Hovering a pin shows a minimal tooltip (title only) and syncs with the
+ *   matching card's hover highlight (and vice versa).
+ * - Clicking a pin toggles it "selected" (a distinct pin color) and opens a
+ *   streamlined mini version of the card as a popup.
  */
-export default function FeedMap({ posts, hoveredPostId, onHoverPost }) {
+export default function FeedMap({
+  posts,
+  hoveredPostId,
+  onHoverPost,
+  selectedPostId,
+  onSelectPost,
+}) {
   const pins = useMemo(
     () =>
       posts
@@ -59,6 +75,8 @@ export default function FeedMap({ posts, hoveredPostId, onHoverPost }) {
             lng: geo.longitude,
             title: post.get("title") || "Untitled meal",
             cookName: post.get("cookName") || "Unknown cook",
+            imageUrl: post.get("imageUrl") || null,
+            dietaryTags: post.get("dietaryTags") || [],
           };
         })
         .filter(Boolean),
@@ -90,17 +108,37 @@ export default function FeedMap({ posts, hoveredPostId, onHoverPost }) {
           <Marker
             key={pin.id}
             position={[pin.lat, pin.lng]}
-            icon={pinIcon(hoveredPostId === pin.id)}
+            icon={pinIcon({
+              hovered: hoveredPostId === pin.id,
+              selected: selectedPostId === pin.id,
+            })}
             eventHandlers={{
               mouseover: () => onHoverPost && onHoverPost(pin.id),
               mouseout: () => onHoverPost && onHoverPost(null),
-              click: () => onHoverPost && onHoverPost(pin.id),
+              click: () =>
+                onSelectPost &&
+                onSelectPost((current) => (current === pin.id ? null : pin.id)),
             }}
           >
-            <Popup>
-              <strong>{pin.title}</strong>
-              <br />
-              {pin.cookName}
+            <Tooltip direction="top" offset={[0, -10]} opacity={0.95}>
+              {pin.title}
+            </Tooltip>
+
+            <Popup className="feed-map-popup" minWidth={180}>
+              <div className="feed-map-popup-card">
+                {pin.imageUrl ? (
+                  <img src={pin.imageUrl} alt={pin.title} className="feed-map-popup-image" />
+                ) : (
+                  <div className="feed-map-popup-image feed-map-popup-image-placeholder">🍽️</div>
+                )}
+                <div className="feed-map-popup-body">
+                  <strong>{pin.title}</strong>
+                  <span className="feed-map-popup-cook">{pin.cookName}</span>
+                  {pin.dietaryTags.length > 0 && (
+                    <span className="feed-map-popup-tags">{pin.dietaryTags.join(" · ")}</span>
+                  )}
+                </div>
+              </div>
             </Popup>
           </Marker>
         ))}

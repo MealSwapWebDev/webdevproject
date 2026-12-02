@@ -9,6 +9,7 @@ export default function FeedPost({
   isLiked,
   isHighlighted,
   onHoverPost,
+  isSelected,
 }) {
   const postId = post.id;
   const cookName = post.get("cookName") || "Unknown cook";
@@ -20,7 +21,7 @@ export default function FeedPost({
 
   return (
     <div
-      className={`food-post-card${isHighlighted ? " highlighted" : ""}`}
+      className={`food-post-card${isHighlighted ? " highlighted" : ""}${isSelected ? " selected" : ""}`}
       onMouseEnter={() => onHoverPost && onHoverPost(postId)}
       onMouseLeave={() => onHoverPost && onHoverPost(null)}
     >
