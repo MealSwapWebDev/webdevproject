@@ -42,7 +42,7 @@ export const getCommentById = (id) => {
 
 
 // READ - read comments for a post, oldest first.
-export const getCommentsByPostId = (postId) => {
+export const getCommentsByPostId = async (postId) => {
   if (!postId) {
     throw new Error("A post ID is required.");
   }
@@ -50,8 +50,21 @@ export const getCommentsByPostId = (postId) => {
   const Post = Parse.Object.extend("Post");
   const post = Post.createWithoutData(postId);
 
-  return new Parse.Query(Comment)
-    .equalTo("postPointer", post)
-    .ascending("createdAt")
-    .find();
+  let lastError;
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      return await new Parse.Query(Comment)
+        .equalTo("postPointer", post)
+        .ascending("createdAt")
+        .find();
+    } catch (error) {
+      lastError = error;
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+    }
+  }
+
+  throw lastError;
 };
