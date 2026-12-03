@@ -3,6 +3,7 @@ import { createPost, uploadPostImage } from "../../Services/PostService.js";
 import { getCurrentUser } from "../../Services/AuthService.js";
 import { analyzeMealPhoto } from "../../Services/MealAnalysisService.js";
 import { DIETARY_TAGS } from "../../constants/dietaryTags.js";
+import LocationPicker from "./LocationPicker.jsx";
 
 export default function CreatePost({ onCancel, onCreated }) {
   // "upload" - only the photo picker is shown.
@@ -13,6 +14,7 @@ export default function CreatePost({ onCancel, onCreated }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
+  const [geoLocation, setGeoLocation] = useState(null);
   const [dietaryTags, setDietaryTags] = useState([]);
   const [servingsAvailable, setServingsAvailable] = useState("");
   const [prepDate, setPrepDate] = useState("");
@@ -92,6 +94,11 @@ export default function CreatePost({ onCancel, onCreated }) {
       return;
     }
 
+    if (!location || !geoLocation) {
+      setError("Please select a location from the search results.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -107,6 +114,7 @@ export default function CreatePost({ onCancel, onCreated }) {
         userId: currentUser.id,
         cookName,
         location,
+        geoLocation,
         mealId: crypto.randomUUID(),
         title,
         description,
@@ -210,13 +218,12 @@ export default function CreatePost({ onCancel, onCreated }) {
           required
         />
 
-        <label htmlFor="post-location">Location</label>
-        <input
-          id="post-location"
-          type="text"
+        <LocationPicker
           value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          required
+          onSelect={(label, geo) => {
+            setLocation(label);
+            setGeoLocation(geo);
+          }}
         />
 
         <p>Dietary Tags</p>
