@@ -29,6 +29,7 @@ function Navbar() {
 
       <div className={styles.links}>
         <Link className={styles.link} to="/"> Home </Link>
+        <Link className={styles.link} to="/messages"> Messages </Link>
         <Link className={styles.link} to="/Profile/1"> Profile </Link>
 
         <button className={styles.link} type="button" onClick={() => setShowCreatePost(true)}>

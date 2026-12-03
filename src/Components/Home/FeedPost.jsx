@@ -7,8 +7,12 @@ export default function FeedPost({
   onRequestSwap,
   onLike,
   isLiked,
+  isHighlighted,
+  onHoverPost,
+  isSelected,
 }) {
   const postId = post.id;
+  const ownerId = post.get("userId") || null;
   const cookName = post.get("cookName") || "Unknown cook";
   const location = post.get("location") || "";
   const imageUrl = post.get("imageUrl") || null;
@@ -17,7 +21,11 @@ export default function FeedPost({
   const dietaryTags = post.get("dietaryTags") || [];
 
   return (
-    <div className="food-post-card">
+    <div
+      className={`food-post-card${isHighlighted ? " highlighted" : ""}${isSelected ? " selected" : ""}`}
+      onMouseEnter={() => onHoverPost && onHoverPost(postId)}
+      onMouseLeave={() => onHoverPost && onHoverPost(null)}
+    >
       <div className="cook-header">
         <div>
           <h3>{cookName}</h3>
@@ -25,9 +33,13 @@ export default function FeedPost({
         </div>
       </div>
 
-      {imageUrl && (
-        <img src={imageUrl} alt={title} className="meal-image" />
-      )}
+      <div className="meal-image-frame">
+        {imageUrl ? (
+          <img src={imageUrl} alt={title} className="meal-image" />
+        ) : (
+          <div className="meal-image-placeholder" aria-hidden="true">🍽️</div>
+        )}
+      </div>
 
       <div className="card-content">
         <h4>{title}</h4>
@@ -43,6 +55,7 @@ export default function FeedPost({
 
       <PostActions
         postId={postId}
+        ownerId={ownerId}
         cookName={cookName}
         isLiked={isLiked}
         onLike={onLike}

@@ -3,6 +3,14 @@
 - Matthew Oatman moatman2@nd.edu
 - Veronica Dunne vdunne@nd.edu
 
+## Deployment
+
+Deployed on Vercel with automatic CI/CD: pushes to `main` deploy to production, and every pull request gets its own preview URL.
+
+- **Live URL:** https://webdevproject-jet.vercel.app
+- Build command: `npm run build` (Vite) · Output directory: `dist`
+- `vercel.json` adds a SPA rewrite so client-side routes (e.g. `/Profile/1`) work on refresh/direct load.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

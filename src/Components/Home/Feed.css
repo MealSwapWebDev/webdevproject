@@ -1,0 +1,145 @@
+/* Minimal structural styling so the two-pane Airbnb-style layout and the
+   card image crop actually work — this is plumbing, not the visual design
+   pass (that's a separate, dedicated styling task). */
+
+/* #root (left over from the Vite template) caps the whole app at 1126px
+   centered. Escape just the feed page so it can use the full window
+   width, without touching that constraint for every other page. */
+.feed {
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  padding: 0 2rem;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.feed-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+/* Side-by-side (default): cards on the left, map on the right. Both
+   shrink fluidly with the window before wrapping. */
+.feed-posts-pane {
+  order: 1;
+  flex: 3 1 480px;
+  min-width: 300px;
+}
+
+.feed-map-pane {
+  order: 2;
+  flex: 2 1 380px;
+  min-width: 300px;
+  position: sticky;
+  top: 1rem;
+  height: 70vh;
+  min-height: 420px;
+}
+
+.feed-resize-handle {
+  display: none;
+}
+
+/* Stacked (narrow window): map on top, drag handle, then cards below. */
+@media (max-width: 900px) {
+  .feed-layout {
+    flex-direction: column;
+  }
+
+  .feed-map-pane {
+    /* flex-basis from the default rule's `flex: 2 1 380px` would otherwise
+       win over `height` as the main-axis size in this column layout. */
+    flex: none;
+    order: -1;
+    position: static;
+    width: 100%;
+    height: var(--map-pane-height, 320px);
+    min-height: 160px;
+  }
+
+  .feed-resize-handle {
+    display: flex;
+    order: 0;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 16px;
+    margin: -0.5rem 0;
+    cursor: row-resize;
+    touch-action: none;
+  }
+
+  .feed-resize-handle::after {
+    content: "";
+    width: 48px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+  }
+
+  .feed-posts-pane {
+    flex: none;
+    order: 1;
+    width: 100%;
+  }
+}
+
+.feed-posts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 600px) {
+  .feed-posts {
+    grid-template-columns: 1fr;
+  }
+}
+
+.food-post-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.food-post-card.highlighted {
+  box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.25);
+}
+
+.food-post-card.selected {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3);
+}
+
+/* Fixed-ratio frame so every card is the same shape no matter the source
+   photo's native resolution/aspect ratio — object-fit crops to fill it. */
+.meal-image-frame {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--code-bg);
+  margin: 0.5rem 0;
+}
+
+.meal-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.meal-image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: var(--text);
+  opacity: 0.5;
+}

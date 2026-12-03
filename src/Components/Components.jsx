@@ -1,5 +1,7 @@
 import Home from "./Home/Home.jsx";
 import Profile from "./Profile/ProfilePage.jsx";
+import MessagesListPage from "./Messages/MessagesListPage.jsx";
+import SwapChatPage from "./Messages/SwapChatPage.jsx";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "../Services/ProtectedRoute.jsx";
 import AuthLogin from "./Auth/AuthLogin.jsx";
@@ -9,16 +11,18 @@ import { Navigate } from "react-router-dom";
 
 const Components = () => {
   return (
-    <Router>      
+    <Router>
       <Routes>
         <Route path="/" element={<ProtectedRoute element={Home} />} />
         <Route path="/Profile/1" element={<ProtectedRoute element={Profile} />} />
-       
-        {/* Future routes can be added here as needed 
+        <Route path="/messages" element={<ProtectedRoute element={MessagesListPage} />} />
+        <Route path="/messages/:swapId" element={<ProtectedRoute element={SwapChatPage} />} />
+
+        {/* Future routes can be added here as needed
         - creating account
         - making post
         - login */}
-        
+
         <Route path="/auth" element={<Auth />} />
         <Route path="/auth/login" element={<AuthLogin />} />
         <Route path="/auth/register" element={<AuthRegister />} />
