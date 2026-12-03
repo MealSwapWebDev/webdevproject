@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { createPost, uploadPostImage } from "../../Services/PostService.js";
 import { getCurrentUser } from "../../Services/AuthService.js";
+import { suggestDietaryTags } from "../../Services/AutoTagService.js";
+import { DIETARY_TAGS } from "../../constants/dietaryTags.js";
 
 export default function CreatePost({ onCancel, onCreated }) {
   const [title, setTitle] = useState("");
@@ -18,6 +20,10 @@ export default function CreatePost({ onCancel, onCreated }) {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // AI auto-tag suggestion state
+  const [tagSuggestLoading, setTagSuggestLoading] = useState(false);
+  const [tagSuggestError, setTagSuggestError] = useState("");
 
   // image preview effect
   useEffect(() => {
@@ -42,6 +48,24 @@ export default function CreatePost({ onCancel, onCreated }) {
       setDietaryTags([...dietaryTags, tag]);
     } else {
       setDietaryTags(dietaryTags.filter((item) => item !== tag));
+    }
+  };
+
+  // Ask the AI auto-tag endpoint for suggested dietary tags based on the
+  // title/description/photo entered so far, then check those boxes —
+  // the user can still add/remove tags by hand before submitting.
+  const handleSuggestTags = async () => {
+    setTagSuggestError("");
+    setTagSuggestLoading(true);
+
+    try {
+      const { tags } = await suggestDietaryTags({ title, description, imageFile });
+      setDietaryTags((previousTags) => Array.from(new Set([...previousTags, ...tags])));
+    } catch (suggestError) {
+      console.error("Error suggesting tags:", suggestError);
+      setTagSuggestError(suggestError.message || "Could not get tag suggestions.");
+    } finally {
+      setTagSuggestLoading(false);
     }
   };
 
@@ -143,7 +167,17 @@ export default function CreatePost({ onCancel, onCreated }) {
 
         <p>Dietary Tags</p>
 
-        {["High-Protein", "Nut-Free", "Vegetarian", "Vegan"].map((tag) => (
+        <button
+          type="button"
+          onClick={handleSuggestTags}
+          disabled={tagSuggestLoading || (!title && !description && !imageFile)}
+        >
+          {tagSuggestLoading ? "Suggesting..." : "✨ Suggest Tags"}
+        </button>
+
+        {tagSuggestError && <p role="alert">{tagSuggestError}</p>}
+
+        {DIETARY_TAGS.map((tag) => (
           <label key={tag}>
             <input
               type="checkbox"
