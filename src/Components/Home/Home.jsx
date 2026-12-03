@@ -5,7 +5,6 @@ import { getAllPosts } from "../../Services/PostService.js";
 import { createOrGetSwapSession } from "../../Services/SwapService.js";
 import FeedList from "./FeedList.jsx";
 import Navbar from "../Navigation/Navbar.jsx";
-import CreatePost from "../CreatePost/CreatePost.jsx"
 import FeedMap from "../Map/FeedMap.jsx";
 import "./Feed.css";
 
@@ -24,7 +23,6 @@ function Home() {
   const [likes, setLikes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showCreatePost, setShowCreatePost] = useState(false);
   const [hoveredPostId, setHoveredPostId] = useState(null);
   const [selectedPostId, setSelectedPostId] = useState(null);
 
@@ -192,16 +190,6 @@ function Home() {
       <p>See what people are cooking around campus!</p>
 
       <hr />
-
-    <button onClick={() => setShowCreatePost(!showCreatePost)}>
-      {showCreatePost ? "Cancel" : "+ Create Post"}
-    </button>
-
-    <hr />
-
-    {showCreatePost && (
-      <CreatePost />
-    )}
 
       <label htmlFor="dietary-filter">Filter Meals: </label>
 

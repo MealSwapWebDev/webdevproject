@@ -1,21 +1,22 @@
-import { useParams } from "react-router-dom";
 // import React, { useState, useEffect } from "react";
 import ProfileHeader from "./ProfileHeader";
 import ProfileGrid from "./ProfileGrid";
 import Navbar from "../Navigation/Navbar.jsx";
+import { getCurrentUser } from "../../Services/AuthService.js";
 
 export default function ProfilePage() {
 
-    const { id } = useParams();  // Get the user ID from the URL parameters
+    const currentUser = getCurrentUser();
+    const userId = currentUser?.id;
 
     return (
         <div className="profilePage">
             <Navbar />
             <h1>This is the Profile Page</h1>
 
-            <ProfileHeader userId={id} />
+            <ProfileHeader userId={userId} />
             <hr />
-            <ProfileGrid userId={id} />
+            <ProfileGrid userId={userId} />
         </div>
     );
 }

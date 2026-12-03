@@ -39,6 +39,19 @@ export const createPost = async ({
   return post.save();
 };
 
+// UPLOAD - upload a post image to Back4App
+export const uploadPostImage = async (imageFile) => {
+  if (!imageFile) {
+    return "";
+  }
+
+  const parseFile = new Parse.File(imageFile.name, imageFile);
+  const savedFile = await parseFile.save();
+
+  return savedFile.url();
+}
+
+
 // READ - get a post by its ID
 export const getPostById = (id) => {
   if (!id) {
@@ -87,7 +100,7 @@ export const getPostsByProfile = (userId) => {
   }
 
   return new Parse.Query(Post)
-    .equalTo("userID", userId) // Assuming userID is a string field in the Post class
+    .equalTo("userId", userId) // Assuming userId is a string field in the Post class
     .descending("createdAt")
     .find();
 };
