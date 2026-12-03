@@ -1,10 +1,15 @@
 import { useState, useEffect } from "react";
 import { createPost, uploadPostImage } from "../../Services/PostService.js";
 import { getCurrentUser } from "../../Services/AuthService.js";
-import { suggestDietaryTags } from "../../Services/AutoTagService.js";
+import { analyzeMealPhoto } from "../../Services/MealAnalysisService.js";
 import { DIETARY_TAGS } from "../../constants/dietaryTags.js";
 
 export default function CreatePost({ onCancel, onCreated }) {
+  // "upload" - only the photo picker is shown.
+  // "form" - the full form is shown, pre-filled from the photo analysis
+  // (or left blank if the user skipped it / analysis failed).
+  const [step, setStep] = useState("upload");
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
@@ -21,9 +26,9 @@ export default function CreatePost({ onCancel, onCreated }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // AI auto-tag suggestion state
-  const [tagSuggestLoading, setTagSuggestLoading] = useState(false);
-  const [tagSuggestError, setTagSuggestError] = useState("");
+  // AI photo-analysis state
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analyzeError, setAnalyzeError] = useState("");
 
   // image preview effect
   useEffect(() => {
@@ -40,6 +45,30 @@ export default function CreatePost({ onCancel, onCreated }) {
     };
   }, [imageFile]);
 
+  // Analyze a newly-selected photo with Gemini, pre-fill the form from the
+  // result, then reveal the form either way — a failed/unavailable
+  // analysis should never block creating a post, just mean a blank form.
+  const handleImageSelected = async (file) => {
+    if (!file) return;
+
+    setImageFile(file);
+    setAnalyzeError("");
+    setAnalyzing(true);
+
+    try {
+      const result = await analyzeMealPhoto(file);
+      setTitle(result.title || "");
+      setDescription(result.description || "");
+      setDietaryTags(result.tags || []);
+    } catch (suggestError) {
+      console.error("Error analyzing photo:", suggestError);
+      setAnalyzeError("Could not analyze the photo automatically — fill in the details below.");
+    } finally {
+      setAnalyzing(false);
+      setStep("form");
+    }
+  };
+
   // Add or remove a dietary tag
   const handleTagChange = (e) => {
     const tag = e.target.value;
@@ -48,24 +77,6 @@ export default function CreatePost({ onCancel, onCreated }) {
       setDietaryTags([...dietaryTags, tag]);
     } else {
       setDietaryTags(dietaryTags.filter((item) => item !== tag));
-    }
-  };
-
-  // Ask the AI auto-tag endpoint for suggested dietary tags based on the
-  // title/description/photo entered so far, then check those boxes —
-  // the user can still add/remove tags by hand before submitting.
-  const handleSuggestTags = async () => {
-    setTagSuggestError("");
-    setTagSuggestLoading(true);
-
-    try {
-      const { tags } = await suggestDietaryTags({ title, description, imageFile });
-      setDietaryTags((previousTags) => Array.from(new Set([...previousTags, ...tags])));
-    } catch (suggestError) {
-      console.error("Error suggesting tags:", suggestError);
-      setTagSuggestError(suggestError.message || "Could not get tag suggestions.");
-    } finally {
-      setTagSuggestLoading(false);
     }
   };
 
@@ -87,11 +98,11 @@ export default function CreatePost({ onCancel, onCreated }) {
       const firstName = currentUser.get("firstName") || "";
       const lastName = currentUser.get("lastName") || "";
       const cookName = `${firstName} ${lastName}`.trim() || currentUser.get("username");
-      
+
       // upload image and get its URL
       const imageUrl = await uploadPostImage(imageFile);
-    
-    
+
+
       await createPost({
         userId: currentUser.id,
         cookName,
@@ -124,11 +135,64 @@ export default function CreatePost({ onCancel, onCreated }) {
     }
   };
 
+  if (step === "upload") {
+    return (
+      <div className="create-post-form">
+        <h2>Create a Food Post</h2>
+        <p>Upload a photo of your meal and we'll suggest a title, description, and dietary tags for you to review.</p>
+
+        <label htmlFor="post-image">Upload a Meal Photo</label>
+        <input
+          id="post-image"
+          type="file"
+          accept="image/*"
+          disabled={analyzing}
+          onChange={(e) => handleImageSelected(e.target.files[0] || null)}
+        />
+
+        {analyzing && <p>Analyzing your photo...</p>}
+
+        {imagePreview && (
+          <div>
+            <p>Image Preview:</p>
+            <img src={imagePreview} alt="Selected meal preview" style={{ width: "200px", height: "auto" }} />
+          </div>
+        )}
+
+        <button type="button" onClick={() => setStep("form")} disabled={analyzing}>
+          Skip and fill out manually
+        </button>
+
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="create-post-form">
       <h2>Create a Food Post</h2>
 
+      {analyzeError && <p role="alert">{analyzeError}</p>}
+
       <form onSubmit={handleSubmit}>
+        {imagePreview && (
+          <div>
+            <p>Meal Photo:</p>
+            <img src={imagePreview} alt="Selected meal preview" style={{ width: "200px", height: "auto" }} />
+            <label htmlFor="post-image-replace">Replace photo</label>
+            <input
+              id="post-image-replace"
+              type="file"
+              accept="image/*"
+              disabled={analyzing}
+              onChange={(e) => handleImageSelected(e.target.files[0] || null)}
+            />
+            {analyzing && <p>Re-analyzing your photo...</p>}
+          </div>
+        )}
+
         <label htmlFor="post-title">Meal Name</label>
         <input
           id="post-title"
@@ -146,16 +210,6 @@ export default function CreatePost({ onCancel, onCreated }) {
           required
         />
 
-        <label htmlFor="post-image">Upload a Meal Photo</label>
-        <input id="post-image" type="file" accept="image/" onChange={(e) => setImageFile(e.target.files[0] || null)} />
-
-        {imagePreview && (
-            <div>
-                <p>Image Preview:</p>
-                <img src={imagePreview} alt="Selected meal preview" style={{ width: "200px", height: "auto" }} />
-            </div>
-        )}
-
         <label htmlFor="post-location">Location</label>
         <input
           id="post-location"
@@ -166,16 +220,6 @@ export default function CreatePost({ onCancel, onCreated }) {
         />
 
         <p>Dietary Tags</p>
-
-        <button
-          type="button"
-          onClick={handleSuggestTags}
-          disabled={tagSuggestLoading || (!title && !description && !imageFile)}
-        >
-          {tagSuggestLoading ? "Suggesting..." : "✨ Suggest Tags"}
-        </button>
-
-        {tagSuggestError && <p role="alert">{tagSuggestError}</p>}
 
         {DIETARY_TAGS.map((tag) => (
           <label key={tag}>
