@@ -7,6 +7,7 @@ export const createPost = async ({
   userId, // In the future, we may want to get the userId from the current user session and make this a pointer to the _User class instead of a string.
   cookName,
   location,
+  geoLocation, // { lat, lng } from the location picker, or null/undefined.
   mealId,
   title,
   description,
@@ -35,6 +36,10 @@ export const createPost = async ({
     transactionType,
     swapPreference,
   });
+
+  if (geoLocation) {
+    post.set("geoLocation", new Parse.GeoPoint(geoLocation.lat, geoLocation.lng));
+  }
 
   return post.save();
 };
