@@ -3,6 +3,7 @@ import Profile from "./Profile/ProfilePage.jsx";
 import PostDetailPage from "./Post/PostDetailPage.jsx";
 import MessagesListPage from "./Messages/MessagesListPage.jsx";
 import SwapChatPage from "./Messages/SwapChatPage.jsx";
+import ConversationPage from "./Messages/ConversationPage.jsx";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "../Services/ProtectedRoute.jsx";
 import AuthLogin from "./Auth/AuthLogin.jsx";
@@ -19,6 +20,7 @@ const Components = () => {
         <Route path="/post/:postId" element={<ProtectedRoute element={PostDetailPage} />} />
         <Route path="/messages" element={<ProtectedRoute element={MessagesListPage} />} />
         <Route path="/messages/:swapId" element={<ProtectedRoute element={SwapChatPage} />} />
+        <Route path="/messages/dm/:otherUserId" element={<ProtectedRoute element={ConversationPage} />} />
 
         {/* Future routes can be added here as needed
         - creating account
