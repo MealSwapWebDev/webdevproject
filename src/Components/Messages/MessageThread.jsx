@@ -53,7 +53,6 @@ export default function MessageThread({ otherUserId, otherUserName }) {
   // createdAt of the newest message fetched from the server; polling only
   // asks for messages after it.
   const latestAtRef = useRef(null);
-  const fetchingRef = useRef(false);
 
   // Initial load + polling for new messages.
   useEffect(() => {
@@ -62,10 +61,13 @@ export default function MessageThread({ otherUserId, otherUserName }) {
     }
 
     let cancelled = false;
+    // Per-effect (not a ref) so React StrictMode's mount -> cleanup -> mount
+    // in dev doesn't make the second run skip its initial load.
+    let fetching = false;
 
     const fetchNewMessages = async (isInitialLoad) => {
-      if (fetchingRef.current) return;
-      fetchingRef.current = true;
+      if (fetching) return;
+      fetching = true;
 
       try {
         const results = await getMessagesByConversationId(conversationId, latestAtRef.current);
@@ -87,7 +89,7 @@ export default function MessageThread({ otherUserId, otherUserName }) {
           );
         }
       } finally {
-        fetchingRef.current = false;
+        fetching = false;
         if (!cancelled && isInitialLoad) setLoading(false);
       }
     };
