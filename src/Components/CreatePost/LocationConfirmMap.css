@@ -1,0 +1,31 @@
+.location-confirm-address {
+  font-weight: 600;
+}
+
+.location-confirm-hint {
+  color: var(--text);
+  font-size: 0.85rem;
+  margin-top: -0.25rem;
+}
+
+.location-confirm-map {
+  width: 100%;
+  height: 220px;
+  margin: 0.5rem 0;
+}
+
+.location-confirm-map-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.location-confirm-map-container .leaflet-tile {
+  filter: saturate(0.6) brightness(1.08) contrast(0.95);
+}
+
+.location-confirm-actions {
+  display: flex;
+  gap: 0.5rem;
+}

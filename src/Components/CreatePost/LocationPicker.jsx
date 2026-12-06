@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { searchLocations } from "../../Services/GeocodingService.js";
+import LocationConfirmMap from "./LocationConfirmMap.jsx";
+import "./LocationPicker.css";
 
 // Search-then-select location input. Deliberately not live-as-you-type —
 // Nominatim's usage policy disallows autocomplete-style querying on every
@@ -9,6 +11,9 @@ export default function LocationPicker({ value, onSelect }) {
   const [suggestions, setSuggestions] = useState([]);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
+  // The suggestion the user clicked, pending a look at the map before it's
+  // actually committed as the post's location.
+  const [pendingSuggestion, setPendingSuggestion] = useState(null);
 
   const handleSearch = async () => {
     if (query.trim().length < 3) {
@@ -40,8 +45,9 @@ export default function LocationPicker({ value, onSelect }) {
     }
   };
 
-  const handlePick = (suggestion) => {
-    onSelect(suggestion.label, { lat: suggestion.lat, lng: suggestion.lon });
+  const handleConfirm = ({ label, lat, lng }) => {
+    onSelect(label, { lat, lng });
+    setPendingSuggestion(null);
     setSuggestions([]);
     setQuery("");
   };
@@ -54,6 +60,19 @@ export default function LocationPicker({ value, onSelect }) {
           Change
         </button>
       </p>
+    );
+  }
+
+  if (pendingSuggestion) {
+    return (
+      <LocationConfirmMap
+        label={pendingSuggestion.label}
+        fullAddress={pendingSuggestion.fullAddress}
+        lat={pendingSuggestion.lat}
+        lng={pendingSuggestion.lon}
+        onConfirm={handleConfirm}
+        onBack={() => setPendingSuggestion(null)}
+      />
     );
   }
 
@@ -75,11 +94,12 @@ export default function LocationPicker({ value, onSelect }) {
       {searchError && <p role="alert">{searchError}</p>}
 
       {suggestions.length > 0 && (
-        <ul>
+        <ul className="location-suggestions">
           {suggestions.map((suggestion) => (
             <li key={`${suggestion.lat},${suggestion.lon}`}>
-              <button type="button" onClick={() => handlePick(suggestion)}>
-                {suggestion.label}
+              <button type="button" onClick={() => setPendingSuggestion(suggestion)}>
+                <strong>{suggestion.label}</strong>
+                <span className="location-suggestion-address">{suggestion.fullAddress}</span>
               </button>
             </li>
           ))}
