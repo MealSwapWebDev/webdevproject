@@ -1,7 +1,8 @@
+import { Link } from "react-router-dom";
 import PostActions from "./PostActions.jsx";
-import CommentSection from "./CommentSection.jsx";
 
-// Food post component
+// Food post component. Kept minimal on purpose — description and the
+// comment thread live on the post detail page instead (see PostDetailPage).
 export default function FeedPost({
   post,
   onRequestSwap,
@@ -17,7 +18,6 @@ export default function FeedPost({
   const location = post.get("location") || "";
   const imageUrl = post.get("imageUrl") || null;
   const title = post.get("title") || "Untitled meal";
-  const description = post.get("description") || "";
   const dietaryTags = post.get("dietaryTags") || [];
 
   return (
@@ -28,22 +28,28 @@ export default function FeedPost({
     >
       <div className="cook-header">
         <div>
-          <h3>{cookName}</h3>
+          {ownerId ? (
+            <Link to={`/Profile/${ownerId}`}><h3>{cookName}</h3></Link>
+          ) : (
+            <h3>{cookName}</h3>
+          )}
           <span className="location">{location}</span>
         </div>
       </div>
 
-      <div className="meal-image-frame">
+      <Link to={`/post/${postId}`} className="meal-image-frame">
         {imageUrl ? (
           <img src={imageUrl} alt={title} className="meal-image" />
         ) : (
           <div className="meal-image-placeholder" aria-hidden="true">🍽️</div>
         )}
-      </div>
+      </Link>
 
       <div className="card-content">
-        <h4>{title}</h4>
-        <p>{description}</p>
+        <Link to={`/post/${postId}`} className="card-title-link">
+          <h4>{title}</h4>
+        </Link>
+
         <div className="tags">
           {dietaryTags.map(
             (tag) => (
@@ -61,8 +67,6 @@ export default function FeedPost({
         onLike={onLike}
         onRequestSwap={onRequestSwap}
       />
-
-      <CommentSection postId={postId} />
     </div>
   )
 }

@@ -7,6 +7,7 @@ export const createPost = async ({
   userId, // In the future, we may want to get the userId from the current user session and make this a pointer to the _User class instead of a string.
   cookName,
   location,
+  geoLocation, // { lat, lng } from the location picker, or null/undefined.
   mealId,
   title,
   description,
@@ -35,6 +36,10 @@ export const createPost = async ({
     transactionType,
     swapPreference,
   });
+
+  if (geoLocation) {
+    post.set("geoLocation", new Parse.GeoPoint(geoLocation.lat, geoLocation.lng));
+  }
 
   return post.save();
 };
@@ -92,8 +97,8 @@ export const getMealsByTag = (tag) => {
   return query.find();
 };
 
-// *** THIS FUNCTION IS NOT CURRENTLY USED IN THE APP, NEEDS REFACTORING WHEN FIX THE USER PROFILE ISSUE ***
-// READ - read posts belonging to a UserProfile pointer, newest first.
+// READ - read posts belonging to a user, newest first. Used by the profile
+// grid (ProfileGrid.jsx).
 export const getPostsByProfile = (userId) => {
   if (!userId) {
     throw new Error("userId is required.");

@@ -7,6 +7,7 @@ import FeedList from "./FeedList.jsx";
 import Navbar from "../Navigation/Navbar.jsx";
 import FeedMap from "../Map/FeedMap.jsx";
 import "./Feed.css";
+import { DIETARY_TAGS } from "../../constants/dietaryTags.js";
 
 /**
  * The Home component, which displays the feed of meals and allows users to filter, search, like, and request swaps for meals.
@@ -195,10 +196,9 @@ function Home() {
 
       <select id="dietary-filter" value={filter} onChange={handleFilterChange}>
         <option value="All">All</option>
-        <option value="High-Protein">High-Protein</option>
-        <option value="Nut-Free">Nut-Free</option>
-        <option value="Vegetarian">Vegetarian</option>
-        <option value="Vegan">Vegan</option>
+        {DIETARY_TAGS.map((tag) => (
+          <option key={tag} value={tag}>{tag}</option>
+        ))}
       </select>
 
       <br />

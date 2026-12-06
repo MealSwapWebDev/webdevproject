@@ -10,12 +10,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@google/genai": "^3.7.0",
     "events": "^3.3.0",
     "git": "^0.1.5",
     "leaflet": "^1.9.4",
     "parse": "^8.6.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "react-easy-crop": "^6.2.5",
     "react-leaflet": "^5.0.0",
     "react-router-dom": "^7.18.4"
   },

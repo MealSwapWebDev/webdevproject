@@ -1,0 +1,36 @@
+/* Minimal structural styling, same spirit as Feed.css: enough for the
+   single-post page to be usable, not the dedicated visual design pass. */
+
+.post-detail-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+  text-align: left;
+}
+
+.back-link {
+  display: inline-block;
+  margin: 1rem 0;
+  color: inherit;
+}
+
+.post-detail-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+.post-detail-meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin-top: 1rem;
+}
+
+.post-detail-meta dt {
+  color: var(--text);
+}
+
+.post-detail-meta dd {
+  margin: 0;
+}
