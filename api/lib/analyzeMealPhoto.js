@@ -21,8 +21,14 @@ food-sharing app, from a single photo of a home-cooked meal.
 
 Look at the photo and estimate:
 - title: a short, appetizing name for the dish (e.g. "Chicken Parmesan").
-- description: one or two sentences describing the likely ingredients/
-  preparation based on how it looks.
+- description: two to three sentences. First, an appetizing description of
+  the dish and its likely preparation. Then, a rough estimate of the main
+  ingredients you can see or reasonably infer (e.g. "Looks like it's made
+  with grilled chicken, melted mozzarella, and marinara over spaghetti.").
+  Base this only on what's visible or reasonably inferred — don't invent a
+  precise recipe. Do not estimate or mention calories, macros, or exact
+  nutrition facts; this app deliberately leaves those out as too unreliable
+  to guess from a photo.
 - tags: which of these dietary tags clearly apply: ${DIETARY_TAGS.join(", ")}.
   Only include a tag if you're reasonably confident based on what's visible —
   an empty list is a fine answer. Do not guess.
