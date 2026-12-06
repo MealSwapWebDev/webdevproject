@@ -27,4 +27,12 @@ export default defineConfig([
       globals: globals.node,
     },
   },
+  {
+    // Build-time config/plugin files also run under Node.
+    files: ['*.config.js', 'vite-dev-api-plugin.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
 ])

@@ -4,6 +4,7 @@ import { getCurrentUser } from "../../Services/AuthService.js";
 import { analyzeMealPhoto } from "../../Services/MealAnalysisService.js";
 import { DIETARY_TAGS } from "../../constants/dietaryTags.js";
 import LocationPicker from "./LocationPicker.jsx";
+import ImageCropModal from "../Shared/ImageCropModal.jsx";
 
 export default function CreatePost({ onCancel, onCreated }) {
   // "upload" - only the photo picker is shown.
@@ -24,6 +25,7 @@ export default function CreatePost({ onCancel, onCreated }) {
   // image upload states
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
+  const [pendingImageFile, setPendingImageFile] = useState(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -155,8 +157,25 @@ export default function CreatePost({ onCancel, onCreated }) {
           type="file"
           accept="image/*"
           disabled={analyzing}
-          onChange={(e) => handleImageSelected(e.target.files[0] || null)}
+          onChange={(e) => {
+            const file = e.target.files[0] || null;
+            if (file) setPendingImageFile(file);
+            e.target.value = "";
+          }}
         />
+
+        {pendingImageFile && (
+          <ImageCropModal
+            imageFile={pendingImageFile}
+            aspect={4 / 3}
+            cropShape="rect"
+            onCancel={() => setPendingImageFile(null)}
+            onConfirm={(croppedFile) => {
+              setPendingImageFile(null);
+              handleImageSelected(croppedFile);
+            }}
+          />
+        )}
 
         {analyzing && <p>Analyzing your photo...</p>}
 
@@ -195,8 +214,24 @@ export default function CreatePost({ onCancel, onCreated }) {
               type="file"
               accept="image/*"
               disabled={analyzing}
-              onChange={(e) => handleImageSelected(e.target.files[0] || null)}
+              onChange={(e) => {
+                const file = e.target.files[0] || null;
+                if (file) setPendingImageFile(file);
+                e.target.value = "";
+              }}
             />
+            {pendingImageFile && (
+              <ImageCropModal
+                imageFile={pendingImageFile}
+                aspect={4 / 3}
+                cropShape="rect"
+                onCancel={() => setPendingImageFile(null)}
+                onConfirm={(croppedFile) => {
+                  setPendingImageFile(null);
+                  handleImageSelected(croppedFile);
+                }}
+              />
+            )}
             {analyzing && <p>Re-analyzing your photo...</p>}
           </div>
         )}
