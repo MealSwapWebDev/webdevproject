@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import Parse from "parse";
 import Navbar from "../Navigation/Navbar.jsx";
 import SwapMap from "../Map/SwapMap.jsx";
-import MessageThreadPlaceholder from "./MessageThreadPlaceholder.jsx";
+import MessageThread from "./MessageThread.jsx";
 import {
   getSwapSessionById,
   confirmMeetup,
@@ -114,6 +114,7 @@ export default function SwapChatPage() {
 
   const post = session.get("post");
   const otherUserName = getOtherParticipantName(session, currentUser && currentUser.id);
+  const otherUserId = getOtherParticipantId(session, currentUser && currentUser.id);
 
   return (
     <div className="swap-chat-page">
@@ -135,7 +136,12 @@ export default function SwapChatPage() {
         onConfirmMeetup={handleConfirmMeetup}
       />
 
-      <MessageThreadPlaceholder />
+      {/* Same thread as the two users' direct messages (/messages/dm/:otherUserId). */}
+      {otherUserId ? (
+        <MessageThread key={otherUserId} otherUserId={otherUserId} otherUserName={otherUserName} />
+      ) : (
+        <p role="alert">Messaging isn't available for this chat.</p>
+      )}
     </div>
   );
 }
