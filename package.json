@@ -17,6 +17,7 @@
     "parse": "^8.6.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "react-easy-crop": "^6.2.5",
     "react-leaflet": "^5.0.0",
     "react-router-dom": "^7.18.4"
   },

@@ -97,8 +97,8 @@ export const getMealsByTag = (tag) => {
   return query.find();
 };
 
-// *** THIS FUNCTION IS NOT CURRENTLY USED IN THE APP, NEEDS REFACTORING WHEN FIX THE USER PROFILE ISSUE ***
-// READ - read posts belonging to a UserProfile pointer, newest first.
+// READ - read posts belonging to a user, newest first. Used by the profile
+// grid (ProfileGrid.jsx).
 export const getPostsByProfile = (userId) => {
   if (!userId) {
     throw new Error("userId is required.");
