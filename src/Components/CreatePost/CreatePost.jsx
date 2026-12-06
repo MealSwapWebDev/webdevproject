@@ -1,11 +1,21 @@
 import { useState, useEffect } from "react";
 import { createPost, uploadPostImage } from "../../Services/PostService.js";
 import { getCurrentUser } from "../../Services/AuthService.js";
+import { analyzeMealPhoto } from "../../Services/MealAnalysisService.js";
+import { DIETARY_TAGS } from "../../constants/dietaryTags.js";
+import LocationPicker from "./LocationPicker.jsx";
+import ImageCropModal from "../Shared/ImageCropModal.jsx";
 
 export default function CreatePost({ onCancel, onCreated }) {
+  // "upload" - only the photo picker is shown.
+  // "form" - the full form is shown, pre-filled from the photo analysis
+  // (or left blank if the user skipped it / analysis failed).
+  const [step, setStep] = useState("upload");
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
+  const [geoLocation, setGeoLocation] = useState(null);
   const [dietaryTags, setDietaryTags] = useState([]);
   const [servingsAvailable, setServingsAvailable] = useState("");
   const [prepDate, setPrepDate] = useState("");
@@ -15,9 +25,14 @@ export default function CreatePost({ onCancel, onCreated }) {
   // image upload states
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
+  const [pendingImageFile, setPendingImageFile] = useState(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // AI photo-analysis state
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analyzeError, setAnalyzeError] = useState("");
 
   // image preview effect
   useEffect(() => {
@@ -33,6 +48,30 @@ export default function CreatePost({ onCancel, onCreated }) {
         URL.revokeObjectURL(previewUrl);
     };
   }, [imageFile]);
+
+  // Analyze a newly-selected photo with Gemini, pre-fill the form from the
+  // result, then reveal the form either way — a failed/unavailable
+  // analysis should never block creating a post, just mean a blank form.
+  const handleImageSelected = async (file) => {
+    if (!file) return;
+
+    setImageFile(file);
+    setAnalyzeError("");
+    setAnalyzing(true);
+
+    try {
+      const result = await analyzeMealPhoto(file);
+      setTitle(result.title || "");
+      setDescription(result.description || "");
+      setDietaryTags(result.tags || []);
+    } catch (suggestError) {
+      console.error("Error analyzing photo:", suggestError);
+      setAnalyzeError("Could not analyze the photo automatically — fill in the details below.");
+    } finally {
+      setAnalyzing(false);
+      setStep("form");
+    }
+  };
 
   // Add or remove a dietary tag
   const handleTagChange = (e) => {
@@ -57,21 +96,27 @@ export default function CreatePost({ onCancel, onCreated }) {
       return;
     }
 
+    if (!location || !geoLocation) {
+      setError("Please select a location from the search results.");
+      return;
+    }
+
     setLoading(true);
 
     try {
       const firstName = currentUser.get("firstName") || "";
       const lastName = currentUser.get("lastName") || "";
       const cookName = `${firstName} ${lastName}`.trim() || currentUser.get("username");
-      
+
       // upload image and get its URL
       const imageUrl = await uploadPostImage(imageFile);
-    
-    
+
+
       await createPost({
         userId: currentUser.id,
         cookName,
         location,
+        geoLocation,
         mealId: crypto.randomUUID(),
         title,
         description,
@@ -100,11 +145,97 @@ export default function CreatePost({ onCancel, onCreated }) {
     }
   };
 
+  if (step === "upload") {
+    return (
+      <div className="create-post-form">
+        <h2>Create a Food Post</h2>
+        <p>Upload a photo of your meal and we'll suggest a title, description, and dietary tags for you to review.</p>
+
+        <label htmlFor="post-image">Upload a Meal Photo</label>
+        <input
+          id="post-image"
+          type="file"
+          accept="image/*"
+          disabled={analyzing}
+          onChange={(e) => {
+            const file = e.target.files[0] || null;
+            if (file) setPendingImageFile(file);
+            e.target.value = "";
+          }}
+        />
+
+        {pendingImageFile && (
+          <ImageCropModal
+            imageFile={pendingImageFile}
+            aspect={4 / 3}
+            cropShape="rect"
+            onCancel={() => setPendingImageFile(null)}
+            onConfirm={(croppedFile) => {
+              setPendingImageFile(null);
+              handleImageSelected(croppedFile);
+            }}
+          />
+        )}
+
+        {analyzing && <p>Analyzing your photo...</p>}
+
+        {imagePreview && (
+          <div>
+            <p>Image Preview:</p>
+            <img src={imagePreview} alt="Selected meal preview" style={{ width: "200px", height: "auto" }} />
+          </div>
+        )}
+
+        <button type="button" onClick={() => setStep("form")} disabled={analyzing}>
+          Skip and fill out manually
+        </button>
+
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="create-post-form">
       <h2>Create a Food Post</h2>
 
+      {analyzeError && <p role="alert">{analyzeError}</p>}
+
       <form onSubmit={handleSubmit}>
+        {imagePreview && (
+          <div>
+            <p>Meal Photo:</p>
+            <img src={imagePreview} alt="Selected meal preview" style={{ width: "200px", height: "auto" }} />
+            <label htmlFor="post-image-replace">Replace photo</label>
+            <input
+              id="post-image-replace"
+              type="file"
+              accept="image/*"
+              disabled={analyzing}
+              onChange={(e) => {
+                const file = e.target.files[0] || null;
+                if (file) setPendingImageFile(file);
+                e.target.value = "";
+              }}
+            />
+            {pendingImageFile && (
+              <ImageCropModal
+                imageFile={pendingImageFile}
+                aspect={4 / 3}
+                cropShape="rect"
+                onCancel={() => setPendingImageFile(null)}
+                onConfirm={(croppedFile) => {
+                  setPendingImageFile(null);
+                  handleImageSelected(croppedFile);
+                }}
+              />
+            )}
+            {analyzing && <p>Re-analyzing your photo...</p>}
+          </div>
+        )}
+
         <label htmlFor="post-title">Meal Name</label>
         <input
           id="post-title"
@@ -122,28 +253,17 @@ export default function CreatePost({ onCancel, onCreated }) {
           required
         />
 
-        <label htmlFor="post-image">Upload a Meal Photo</label>
-        <input id="post-image" type="file" accept="image/" onChange={(e) => setImageFile(e.target.files[0] || null)} />
-
-        {imagePreview && (
-            <div>
-                <p>Image Preview:</p>
-                <img src={imagePreview} alt="Selected meal preview" style={{ width: "200px", height: "auto" }} />
-            </div>
-        )}
-
-        <label htmlFor="post-location">Location</label>
-        <input
-          id="post-location"
-          type="text"
+        <LocationPicker
           value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          required
+          onSelect={(label, geo) => {
+            setLocation(label);
+            setGeoLocation(geo);
+          }}
         />
 
         <p>Dietary Tags</p>
 
-        {["High-Protein", "Nut-Free", "Vegetarian", "Vegan"].map((tag) => (
+        {DIETARY_TAGS.map((tag) => (
           <label key={tag}>
             <input
               type="checkbox"

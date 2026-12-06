@@ -117,12 +117,25 @@
 /* Fixed-ratio frame so every card is the same shape no matter the source
    photo's native resolution/aspect ratio — object-fit crops to fill it. */
 .meal-image-frame {
+  display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
   border-radius: 8px;
   overflow: hidden;
   background: var(--code-bg);
   margin: 0.5rem 0;
+  text-decoration: none;
+}
+
+.cook-header a,
+.card-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cook-header a:hover,
+.card-title-link:hover {
+  text-decoration: underline;
 }
 
 .meal-image {

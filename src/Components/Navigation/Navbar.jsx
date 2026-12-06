@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { logoutUser } from "../../Services/AuthService.js";
+import { logoutUser, getCurrentUser } from "../../Services/AuthService.js";
 import styles from "./Navbar.module.css";
 import CreatePost from "../CreatePost/CreatePost.jsx";
 import CreatePostModal from "../CreatePost/CreatePostModal.jsx";
@@ -9,6 +9,7 @@ import CreatePostModal from "../CreatePost/CreatePostModal.jsx";
 function Navbar() {
   const navigate = useNavigate();
   const [showCreatePost, setShowCreatePost] = useState(false);
+  const currentUser = getCurrentUser();
 
   const handleLogout = async () => {
     try {
@@ -30,7 +31,7 @@ function Navbar() {
       <div className={styles.links}>
         <Link className={styles.link} to="/"> Home </Link>
         <Link className={styles.link} to="/messages"> Messages </Link>
-        <Link className={styles.link} to="/Profile/1"> Profile </Link>
+        <Link className={styles.link} to={`/Profile/${currentUser?.id}`}> Profile </Link>
 
         <button className={styles.link} type="button" onClick={() => setShowCreatePost(true)}>
           + Post

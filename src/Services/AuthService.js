@@ -1,4 +1,5 @@
 import Parse from 'parse';
+import { ensureUserProfile } from './UserProfileService.js';
 
 /**
  * Function to log in a user with the provided credentials.
@@ -12,7 +13,17 @@ export const loginUser = async (user) => {
         throw new Error("Username/email and password are required.");
     }
 
-    return Parse.User.logIn(username, user.password);
+    const loggedInUser = await Parse.User.logIn(username, user.password);
+
+    // Defensive backfill for accounts created before UserProfile existed.
+    // Doesn't block login on failure — ProfileHeader backfills too.
+    try {
+        await ensureUserProfile(loggedInUser);
+    } catch (profileError) {
+        console.error("Error backfilling UserProfile on login:", profileError);
+    }
+
+    return loggedInUser;
 };
 
 /**
@@ -33,7 +44,18 @@ export const createUser = async (newUser) => {
     if (newUser.firstName) user.set("firstName", newUser.firstName);
     if (newUser.lastName) user.set("lastName", newUser.lastName);
 
-    return user.signUp();
+    const signedUpUser = await user.signUp();
+
+    try {
+        await ensureUserProfile(signedUpUser);
+    } catch (profileError) {
+        // The account itself was created successfully — don't fail signup
+        // over this. ProfileHeader's own ensureUserProfile call backfills
+        // a missing row the first time this user opens their profile.
+        console.error("Error creating UserProfile for new account:", profileError);
+    }
+
+    return signedUpUser;
 };
 
 /**

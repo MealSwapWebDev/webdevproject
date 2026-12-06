@@ -1,5 +1,6 @@
 import Home from "./Home/Home.jsx";
 import Profile from "./Profile/ProfilePage.jsx";
+import PostDetailPage from "./Post/PostDetailPage.jsx";
 import MessagesListPage from "./Messages/MessagesListPage.jsx";
 import SwapChatPage from "./Messages/SwapChatPage.jsx";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
@@ -14,7 +15,8 @@ const Components = () => {
     <Router>
       <Routes>
         <Route path="/" element={<ProtectedRoute element={Home} />} />
-        <Route path="/Profile/1" element={<ProtectedRoute element={Profile} />} />
+        <Route path="/Profile/:userId" element={<ProtectedRoute element={Profile} />} />
+        <Route path="/post/:postId" element={<ProtectedRoute element={PostDetailPage} />} />
         <Route path="/messages" element={<ProtectedRoute element={MessagesListPage} />} />
         <Route path="/messages/:swapId" element={<ProtectedRoute element={SwapChatPage} />} />
 

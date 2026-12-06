@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { getCommentsByPostId, createComment } from "../../Services/CommentService.js";
+import { getCurrentUser } from "../../Services/AuthService.js";
 
 export default function CommentSection({ postId }) {
   // Local state for comments and the new comment input field
@@ -40,18 +41,21 @@ export default function CommentSection({ postId }) {
     const text = newComment.trim();
     if (!text) return;
 
+    const currentUser = getCurrentUser();
+    if (!currentUser) {
+      setError("You must be logged in to comment.");
+      return;
+    }
+
     try {
       setError("");
-      // temp identity until user auth created
       const savedComment = await createComment({
-        userId: "guest",
-        firstName: "You",
-        lastName: "",
+        userId: currentUser.id,
+        firstName: currentUser.get("firstName") || "",
+        lastName: currentUser.get("lastName") || "",
         userComment: text,
         postId: postId,
       });
-
-      console.log(text, postId);
 
       setComments((previousComments) => [
         ...previousComments,
