@@ -1,0 +1,3 @@
+- Create a new branch for each user story (e.g. feature/story-3-...).
+- Never commit directly to main.
+- Ask me before merging any branch into main.
