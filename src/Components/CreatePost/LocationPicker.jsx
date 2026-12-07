@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { searchLocations } from "../../Services/GeocodingService.js";
 import LocationConfirmMap from "./LocationConfirmMap.jsx";
-import "./LocationPicker.css";
+import { Loader2, MapPin, Search } from "lucide-react";
+import { Button } from "../ui/button.jsx";
+import { Input } from "../ui/input.jsx";
+import { Label } from "../ui/label.jsx";
 
 // Search-then-select location input. Deliberately not live-as-you-type —
 // Nominatim's usage policy disallows autocomplete-style querying on every
@@ -54,11 +57,14 @@ export default function LocationPicker({ value, onSelect }) {
 
   if (value) {
     return (
-      <p>
-        Location: <strong>{value}</strong>{" "}
-        <button type="button" onClick={() => onSelect("", null)}>
+      <p className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm">
+        <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          Location: <strong>{value}</strong>
+        </span>
+        <Button type="button" variant="outline" size="sm" onClick={() => onSelect("", null)}>
           Change
-        </button>
+        </Button>
       </p>
     );
   }
@@ -77,29 +83,44 @@ export default function LocationPicker({ value, onSelect }) {
   }
 
   return (
-    <div>
-      <label htmlFor="post-location-search">Location</label>
-      <input
-        id="post-location-search"
-        type="text"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={handleKeyDown}
-        placeholder="Search for a building or address..."
-      />
-      <button type="button" onClick={handleSearch} disabled={searching}>
-        {searching ? "Searching..." : "Search"}
-      </button>
+    <div className="grid gap-2">
+      <Label htmlFor="post-location-search">Location</Label>
+      <div className="flex gap-2">
+        <Input
+          id="post-location-search"
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Search for a building or address..."
+        />
+        <Button type="button" variant="secondary" onClick={handleSearch} disabled={searching}>
+          {searching ? (
+            <Loader2 className="animate-spin" aria-hidden="true" />
+          ) : (
+            <Search aria-hidden="true" />
+          )}
+          {searching ? "Searching..." : "Search"}
+        </Button>
+      </div>
 
-      {searchError && <p role="alert">{searchError}</p>}
+      {searchError && (
+        <p role="alert" className="text-sm text-destructive">
+          {searchError}
+        </p>
+      )}
 
       {suggestions.length > 0 && (
-        <ul className="location-suggestions">
+        <ul className="grid gap-1 rounded-lg border bg-card p-1">
           {suggestions.map((suggestion) => (
             <li key={`${suggestion.lat},${suggestion.lon}`}>
-              <button type="button" onClick={() => setPendingSuggestion(suggestion)}>
-                <strong>{suggestion.label}</strong>
-                <span className="location-suggestion-address">{suggestion.fullAddress}</span>
+              <button
+                type="button"
+                onClick={() => setPendingSuggestion(suggestion)}
+                className="flex w-full flex-col items-start rounded-md px-3 py-2 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                <strong className="text-sm">{suggestion.label}</strong>
+                <span className="text-xs text-muted-foreground">{suggestion.fullAddress}</span>
               </button>
             </li>
           ))}

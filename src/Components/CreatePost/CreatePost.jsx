@@ -4,7 +4,19 @@ import { getCurrentUser } from "../../Services/AuthService.js";
 import { analyzeMealPhoto } from "../../Services/MealAnalysisService.js";
 import { DIETARY_TAGS } from "../../constants/dietaryTags.js";
 import LocationPicker from "./LocationPicker.jsx";
+import PhotoDropzone from "./PhotoDropzone.jsx";
 import ImageCropModal from "../Shared/ImageCropModal.jsx";
+import { Loader2 } from "lucide-react";
+import { Button } from "../ui/button.jsx";
+import { Input } from "../ui/input.jsx";
+import { Label } from "../ui/label.jsx";
+import { Textarea } from "../ui/textarea.jsx";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select.jsx";
+
+const TRANSACTION_TYPES = ["Swap Only", "Sell Only", "Swap or Sell"];
+
+// Section heading style shared by the form's fieldsets.
+const LEGEND_CLASS = "mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase";
 
 export default function CreatePost({ onCancel, onCreated }) {
   // "upload" - only the photo picker is shown.
@@ -149,184 +161,228 @@ export default function CreatePost({ onCancel, onCreated }) {
     }
   };
 
+  // Crop step shown in front of either photo picker (initial upload or
+  // "Replace photo"); same handlers as before.
+  const cropModal = pendingImageFile && (
+    <ImageCropModal
+      imageFile={pendingImageFile}
+      aspect={4 / 3}
+      cropShape="rect"
+      onCancel={() => setPendingImageFile(null)}
+      onConfirm={(croppedFile) => {
+        setPendingImageFile(null);
+        handleImageSelected(croppedFile);
+      }}
+    />
+  );
+
   if (step === "upload") {
     return (
-      <div className="create-post-form">
-        <h2>Create a Food Post</h2>
-        <p>Upload a photo of your meal and we'll suggest a title, description, and dietary tags for you to review.</p>
+      <div className="create-post-form grid gap-4">
+        <p className="text-sm text-muted-foreground">
+          Upload a photo of your meal and we'll suggest a title, description, and dietary tags for you to review.
+        </p>
 
-        <label htmlFor="post-image">Upload a Meal Photo</label>
-        <input
+        <PhotoDropzone
           id="post-image"
-          type="file"
-          accept="image/*"
+          label="Upload a Meal Photo"
           disabled={analyzing}
-          onChange={(e) => {
-            const file = e.target.files[0] || null;
-            if (file) setPendingImageFile(file);
-            e.target.value = "";
-          }}
+          previewUrl={imagePreview}
+          onFileSelected={setPendingImageFile}
         />
 
-        {pendingImageFile && (
-          <ImageCropModal
-            imageFile={pendingImageFile}
-            aspect={4 / 3}
-            cropShape="rect"
-            onCancel={() => setPendingImageFile(null)}
-            onConfirm={(croppedFile) => {
-              setPendingImageFile(null);
-              handleImageSelected(croppedFile);
-            }}
-          />
+        {cropModal}
+
+        {analyzing && (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            Analyzing your photo...
+          </p>
         )}
 
-        {analyzing && <p>Analyzing your photo...</p>}
-
-        {imagePreview && (
-          <div>
-            <p>Image Preview:</p>
-            <img src={imagePreview} alt="Selected meal preview" style={{ width: "200px", height: "auto" }} />
-          </div>
-        )}
-
-        <button type="button" onClick={() => setStep("form")} disabled={analyzing}>
-          Skip and fill out manually
-        </button>
-
-        <button type="button" onClick={onCancel}>
-          Cancel
-        </button>
+        <div className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => setStep("form")} disabled={analyzing}>
+            Skip and fill out manually
+          </Button>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="create-post-form">
-      <h2>Create a Food Post</h2>
+      {analyzeError && (
+        <p role="alert" className="mb-4 rounded-lg bg-sell px-3 py-2 text-sm text-sell-foreground">
+          {analyzeError}
+        </p>
+      )}
 
-      {analyzeError && <p role="alert">{analyzeError}</p>}
-
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="grid gap-6">
         {imagePreview && (
-          <div>
-            <p>Meal Photo:</p>
-            <img src={imagePreview} alt="Selected meal preview" style={{ width: "200px", height: "auto" }} />
-            <label htmlFor="post-image-replace">Replace photo</label>
-            <input
-              id="post-image-replace"
-              type="file"
-              accept="image/*"
-              disabled={analyzing}
-              onChange={(e) => {
-                const file = e.target.files[0] || null;
-                if (file) setPendingImageFile(file);
-                e.target.value = "";
-              }}
-            />
-            {pendingImageFile && (
-              <ImageCropModal
-                imageFile={pendingImageFile}
-                aspect={4 / 3}
-                cropShape="rect"
-                onCancel={() => setPendingImageFile(null)}
-                onConfirm={(croppedFile) => {
-                  setPendingImageFile(null);
-                  handleImageSelected(croppedFile);
-                }}
+          <fieldset>
+            <legend className={LEGEND_CLASS}>Meal Photo</legend>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <img
+                src={imagePreview}
+                alt="Selected meal preview"
+                className="aspect-[4/3] w-full rounded-xl object-cover sm:w-56"
               />
-            )}
-            {analyzing && <p>Re-analyzing your photo...</p>}
-          </div>
+              <div className="grid gap-2">
+                <PhotoDropzone
+                  id="post-image-replace"
+                  label="Replace photo"
+                  variant="replace"
+                  disabled={analyzing}
+                  onFileSelected={setPendingImageFile}
+                />
+                {analyzing && (
+                  <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    Re-analyzing your photo...
+                  </p>
+                )}
+              </div>
+            </div>
+            {cropModal}
+          </fieldset>
         )}
 
-        <label htmlFor="post-title">Meal Name</label>
-        <input
-          id="post-title"
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
-        />
+        <fieldset className="grid gap-4">
+          <legend className={LEGEND_CLASS}>Details</legend>
 
-        <label htmlFor="post-description">Description</label>
-        <textarea
-          id="post-description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          required
-        />
-
-        <LocationPicker
-          value={location}
-          onSelect={(label, geo) => {
-            setLocation(label);
-            setGeoLocation(geo);
-          }}
-        />
-
-        <p>Dietary Tags</p>
-
-        {DIETARY_TAGS.map((tag) => (
-          <label key={tag}>
-            <input
-              type="checkbox"
-              value={tag}
-              checked={dietaryTags.includes(tag)}
-              onChange={handleTagChange}
+          <div className="grid gap-2">
+            <Label htmlFor="post-title">Meal Name</Label>
+            <Input
+              id="post-title"
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
             />
-            {tag}
-          </label>
-        ))}
+          </div>
 
-        <label htmlFor="post-servings">Servings Available</label>
-        <input
-          id="post-servings"
-          type="number"
-          min="1"
-          value={servingsAvailable}
-          onChange={(e) => setServingsAvailable(e.target.value)}
-          required
-        />
+          <div className="grid gap-2">
+            <Label htmlFor="post-description">Description</Label>
+            <Textarea
+              id="post-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              required
+              className="min-h-24"
+            />
+          </div>
+        </fieldset>
 
-        <label htmlFor="post-date">Preparation Date</label>
-        <input
-          id="post-date"
-          type="date"
-          value={prepDate}
-          onChange={(e) => setPrepDate(e.target.value)}
-          required
-        />
+        <fieldset className="grid gap-2">
+          <legend className={LEGEND_CLASS}>Location</legend>
+          <LocationPicker
+            value={location}
+            onSelect={(label, geo) => {
+              setLocation(label);
+              setGeoLocation(geo);
+            }}
+          />
+        </fieldset>
 
-        <label htmlFor="post-transaction">Transaction Type</label>
-        <select
-          id="post-transaction"
-          value={transactionType}
-          onChange={(e) => setTransactionType(e.target.value)}
-        >
-          <option value="Swap Only">Swap Only</option>
-          <option value="Sell Only">Sell Only</option>
-          <option value="Swap or Sell">Swap or Sell</option>
-        </select>
+        <fieldset>
+          <legend className={LEGEND_CLASS}>Dietary Tags</legend>
+          <div className="flex flex-wrap gap-2">
+            {DIETARY_TAGS.map((tag) => {
+              const tagId = `post-tag-${tag.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
-        <label htmlFor="post-swap">What would you like to swap for?</label>
-        <input
-          id="post-swap"
-          type="text"
-          value={swapPreference}
-          onChange={(e) => setSwapPreference(e.target.value)}
-          placeholder="Optional"
-        />
+              return (
+                <label
+                  key={tag}
+                  htmlFor={tagId}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:checked]:text-secondary-foreground has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50"
+                >
+                  <input
+                    id={tagId}
+                    type="checkbox"
+                    value={tag}
+                    checked={dietaryTags.includes(tag)}
+                    onChange={handleTagChange}
+                    className="size-4 accent-primary"
+                  />
+                  {tag}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
 
-        {error && <p role="alert">{error}</p>}
+        <fieldset className="grid gap-4">
+          <legend className={LEGEND_CLASS}>Servings & Swap</legend>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Creating Post..." : "Share Post"}
-        </button>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <Label htmlFor="post-servings">Servings Available</Label>
+              <Input
+                id="post-servings"
+                type="number"
+                min="1"
+                value={servingsAvailable}
+                onChange={(e) => setServingsAvailable(e.target.value)}
+                required
+              />
+            </div>
 
-        <button type="button" onClick={onCancel}>
-          Cancel
-        </button>
+            <div className="grid gap-2">
+              <Label htmlFor="post-date">Preparation Date</Label>
+              <Input
+                id="post-date"
+                type="date"
+                value={prepDate}
+                onChange={(e) => setPrepDate(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="post-transaction">Transaction Type</Label>
+            <Select value={transactionType} onValueChange={setTransactionType}>
+              <SelectTrigger id="post-transaction" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {TRANSACTION_TYPES.map((type) => (
+                  <SelectItem key={type} value={type}>{type}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="post-swap">What would you like to swap for?</Label>
+            <Input
+              id="post-swap"
+              type="text"
+              value={swapPreference}
+              onChange={(e) => setSwapPreference(e.target.value)}
+              placeholder="Optional"
+            />
+          </div>
+        </fieldset>
+
+        {error && (
+          <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        )}
+
+        <div className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={loading}>
+            {loading && <Loader2 className="animate-spin" aria-hidden="true" />}
+            {loading ? "Creating Post..." : "Share Post"}
+          </Button>
+        </div>
       </form>
     </div>
   );

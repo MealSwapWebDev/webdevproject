@@ -4,7 +4,13 @@ import { useState } from "react";
 import { logoutUser, getCurrentUser } from "../../Services/AuthService.js";
 import styles from "./Navbar.module.css";
 import CreatePost from "../CreatePost/CreatePost.jsx";
-import CreatePostModal from "../CreatePost/CreatePostModal.jsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog.jsx";
 
 function Navbar() {
   const navigate = useNavigate();
@@ -43,9 +49,19 @@ function Navbar() {
       </div>
     </nav>
 
-    <CreatePostModal isOpen={showCreatePost} onClose={() => setShowCreatePost(false)}>
-      <CreatePost onCancel={() => setShowCreatePost(false)} />
-    </CreatePostModal>
+    {/* Closing unmounts CreatePost, so its form resets each time, same as
+        the old modal (which rendered nothing while closed). */}
+    <Dialog open={showCreatePost} onOpenChange={setShowCreatePost}>
+      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle className="text-xl">Create a Food Post</DialogTitle>
+          <DialogDescription>
+            Share a meal you've cooked so others nearby can swap for it or buy it.
+          </DialogDescription>
+        </DialogHeader>
+        <CreatePost onCancel={() => setShowCreatePost(false)} />
+      </DialogContent>
+    </Dialog>
     </>
   );
 }

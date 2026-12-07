@@ -1,8 +1,10 @@
 import { useState, useRef } from "react";
 import { MapContainer, TileLayer, Marker } from "react-leaflet";
+import { Check, ChevronLeft } from "lucide-react";
 import "leaflet/dist/leaflet.css";
 import "../../utils/leafletIconFix.js";
-import "./LocationConfirmMap.css";
+import InvalidateMapSize from "../Map/InvalidateMapSize.jsx";
+import { Button } from "../ui/button.jsx";
 
 const CONFIRM_ZOOM = 17;
 
@@ -24,17 +26,20 @@ export default function LocationConfirmMap({ label, fullAddress, lat, lng, onCon
   };
 
   return (
-    <div className="location-confirm">
-      <p className="location-confirm-address">{fullAddress || label}</p>
-      <p className="location-confirm-hint">Drag the pin if this isn't quite right.</p>
+    <div className="grid gap-2">
+      <p className="text-sm font-semibold">{fullAddress || label}</p>
+      <p className="text-sm text-muted-foreground">Drag the pin if this isn't quite right.</p>
 
-      <div className="location-confirm-map">
+      {/* relative/isolate/z-0: keeps Leaflet's z-indexes inside the map so it
+          never draws over dialogs or dropdowns. */}
+      <div className="relative isolate z-0 h-56 w-full overflow-hidden rounded-lg border">
         <MapContainer
           center={[position.lat, position.lng]}
           zoom={CONFIRM_ZOOM}
           scrollWheelZoom
-          className="location-confirm-map-container"
+          className="size-full font-[inherit] [&_.leaflet-tile]:[filter:saturate(0.6)_brightness(1.08)_contrast(0.95)]"
         >
+          <InvalidateMapSize />
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -49,16 +54,19 @@ export default function LocationConfirmMap({ label, fullAddress, lat, lng, onCon
         </MapContainer>
       </div>
 
-      <div className="location-confirm-actions">
-        <button
+      <div className="flex flex-wrap gap-2">
+        <Button
           type="button"
+          size="sm"
           onClick={() => onConfirm({ label, lat: position.lat, lng: position.lng })}
         >
+          <Check aria-hidden="true" />
           Confirm Location
-        </button>
-        <button type="button" onClick={onBack}>
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+          <ChevronLeft aria-hidden="true" />
           Back to search results
-        </button>
+        </Button>
       </div>
     </div>
   );
