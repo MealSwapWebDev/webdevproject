@@ -6,6 +6,7 @@ import { Badge } from "../ui/badge.jsx";
 import { Card, CardContent, CardFooter } from "../ui/card.jsx";
 import { cn } from "../../lib/utils.js";
 import { formatPrepDate } from "../../utils/formatPrepDate.js";
+import { formatPrice } from "../../utils/formatPrice.js";
 
 // Food post card for the feed. Kept compact on purpose — description and
 // the comment thread live on the post detail page instead (see PostDetailPage).
@@ -28,6 +29,7 @@ export default function FeedPost({
   const prepDate = post.get("prepDate");
   const servingsAvailable = post.get("servingsAvailable");
   const transactionType = post.get("transactionType");
+  const price = formatPrice(post.get("price"));
 
   return (
     <Card
@@ -55,9 +57,12 @@ export default function FeedPost({
       </Link>
 
       <CardContent className="flex flex-1 flex-col gap-2 p-4">
-        <Link to={`/post/${postId}`} className="hover:underline">
-          <h3 className="line-clamp-1">{title}</h3>
-        </Link>
+        <div className="flex items-start justify-between gap-2">
+          <Link to={`/post/${postId}`} className="hover:underline">
+            <h3 className="line-clamp-1">{title}</h3>
+          </Link>
+          {price && <span className="shrink-0 font-semibold">{price}</span>}
+        </div>
 
         <p className="text-sm text-muted-foreground">
           by{" "}

@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import "../../utils/leafletIconFix.js";
 import "./FeedMap.css";
 import TransactionBadge from "../Shared/TransactionBadge.jsx";
+import { formatPrice } from "../../utils/formatPrice.js";
 
 // Default map center/zoom for when no visible post has a location yet.
 const DEFAULT_CENTER = { lat: 41.7001, lng: -86.2379 }; // Notre Dame campus
@@ -149,6 +150,7 @@ export default function FeedMap({
             imageUrl: post.get("imageUrl") || null,
             dietaryTags: post.get("dietaryTags") || [],
             transactionType: post.get("transactionType") || null,
+            price: formatPrice(post.get("price")),
           };
         })
         .filter(Boolean),
@@ -206,7 +208,10 @@ export default function FeedMap({
                   <div className="feed-map-popup-image feed-map-popup-image-placeholder">🍽️</div>
                 )}
                 <div className="feed-map-popup-body">
-                  <TransactionBadge type={pin.transactionType} />
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <TransactionBadge type={pin.transactionType} />
+                    {pin.price && <span className="font-semibold">{pin.price}</span>}
+                  </div>
                   <strong>{pin.title}</strong>
                   <span className="feed-map-popup-cook">{pin.cookName}</span>
                   {pin.dietaryTags.length > 0 && (

@@ -8,12 +8,13 @@ import Navbar from "../Navigation/Navbar.jsx";
 import PostActions from "../Home/PostActions.jsx";
 import CommentSection from "../Home/CommentSection.jsx";
 import TransactionBadge from "../Shared/TransactionBadge.jsx";
-import { CalendarDays, ChevronLeft, Loader2, MapPin, Repeat, Users } from "lucide-react";
+import { CalendarDays, ChevronLeft, DollarSign, Loader2, MapPin, Repeat, Users } from "lucide-react";
 import { Badge } from "../ui/badge.jsx";
 import { Button } from "../ui/button.jsx";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../ui/card.jsx";
 import { Separator } from "../ui/separator.jsx";
 import { formatPrepDate } from "../../utils/formatPrepDate.js";
+import { formatPrice } from "../../utils/formatPrice.js";
 
 // The full single-post page: everything that doesn't fit on the
 // minimalistic feed card (description, extra details, comments) lives here.
@@ -169,6 +170,7 @@ export default function PostDetailPage() {
   const prepDate = post.get("prepDate");
   const transactionType = post.get("transactionType");
   const swapPreference = post.get("swapPreference");
+  const price = formatPrice(post.get("price"));
 
   return (
     <div className="min-h-svh">
@@ -248,6 +250,13 @@ export default function PostDetailPage() {
 
             <CardContent>
               <dl className="grid gap-3 text-sm">
+                {price && (
+                  <div className="flex items-start gap-3">
+                    <DollarSign className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <dt className="text-muted-foreground">Price</dt>
+                    <dd className="ml-auto font-medium">{price}</dd>
+                  </div>
+                )}
                 {servingsAvailable != null && servingsAvailable !== "" && (
                   <div className="flex items-start gap-3">
                     <Users className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

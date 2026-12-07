@@ -33,6 +33,9 @@ export default function CreatePost({ onCancel, onCreated }) {
   const [prepDate, setPrepDate] = useState("");
   const [transactionType, setTransactionType] = useState("Swap or Sell");
   const [swapPreference, setSwapPreference] = useState("");
+  const [price, setPrice] = useState("");
+
+  const requiresPrice = transactionType === "Sell Only" || transactionType === "Swap or Sell";
 
   // image upload states
   const [imageFile, setImageFile] = useState(null);
@@ -120,6 +123,11 @@ export default function CreatePost({ onCancel, onCreated }) {
       return;
     }
 
+    if (requiresPrice && (!price || Number(price) <= 0)) {
+      setError("Please set a price for your meal.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -145,6 +153,7 @@ export default function CreatePost({ onCancel, onCreated }) {
         prepDate,
         transactionType,
         swapPreference,
+        price: requiresPrice ? Number(price) : undefined,
       });
 
       alert("Your post was created successfully!");
@@ -365,6 +374,31 @@ export default function CreatePost({ onCancel, onCreated }) {
               </SelectContent>
             </Select>
           </div>
+
+          {requiresPrice && (
+            <div className="grid gap-2">
+              <Label htmlFor="post-price">Price</Label>
+              <div className="relative">
+                <span
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                >
+                  $
+                </span>
+                <Input
+                  id="post-price"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  inputMode="decimal"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  className="pl-6"
+                  required
+                />
+              </div>
+            </div>
+          )}
 
           <div className="grid gap-2">
             <Label htmlFor="post-swap">What would you like to swap for?</Label>
