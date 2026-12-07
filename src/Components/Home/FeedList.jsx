@@ -9,8 +9,16 @@ export default function FeedList({
   onHoverPost,
   selectedPostId,
 }) {
+  if (meals.length === 0) {
+    return (
+      <p className="rounded-xl border border-dashed bg-card p-10 text-center text-muted-foreground">
+        No meals match your filters right now.
+      </p>
+    );
+  }
+
   return (
-    <div className="feed-posts">
+    <div className="grid grid-cols-1 gap-6 min-[600px]:grid-cols-2 2xl:grid-cols-3">
       {meals.map((post) => {
         const postId = post.id;
         const isLiked = likes.includes(postId);

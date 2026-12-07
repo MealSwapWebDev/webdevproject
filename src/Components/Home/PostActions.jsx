@@ -1,5 +1,8 @@
 import { useNavigate } from "react-router-dom";
+import { Heart, MessageCircle, Repeat } from "lucide-react";
 import { getCurrentUser } from "../../Services/AuthService.js";
+import { Button } from "../ui/button.jsx";
+import { cn } from "../../lib/utils.js";
 
 export default function PostActions({ postId, ownerId, cookName, isLiked, onLike, onRequestSwap }) {
   const navigate = useNavigate();
@@ -9,28 +12,35 @@ export default function PostActions({ postId, ownerId, cookName, isLiked, onLike
   const canMessage = Boolean(ownerId && currentUser && ownerId !== currentUser.id);
 
   return (
-  <div className="post-actions">
-    <button
-      className={`like-btn ${isLiked ? "liked" : ""}`}
-      onClick={() => onLike(postId)}
-    >
-      {isLiked ? '❤️ Liked' : '🤍 Like'}
-    </button>
-    <button
-      className="swap-btn"
-      onClick={() => onRequestSwap(postId, cookName, ownerId)}
-    >
-      Request Swap 🔄
-    </button>
-    {canMessage && (
-      <button
+    <div className="flex w-full flex-wrap items-center gap-2">
+      <Button
         type="button"
-        className="message-btn"
-        onClick={() => navigate(`/messages/dm/${ownerId}`, { state: { otherUserName: cookName } })}
+        variant="ghost"
+        size="sm"
+        aria-pressed={isLiked}
+        onClick={() => onLike(postId)}
       >
-        Message 💬
-      </button>
-    )}
-  </div>
-  )
+        <Heart className={cn(isLiked && "fill-primary text-primary")} aria-hidden="true" />
+        {isLiked ? "Liked" : "Like"}
+      </Button>
+
+      <div className="ml-auto flex flex-wrap gap-2">
+        {canMessage && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => navigate(`/messages/dm/${ownerId}`, { state: { otherUserName: cookName } })}
+          >
+            <MessageCircle aria-hidden="true" />
+            Message
+          </Button>
+        )}
+        <Button type="button" size="sm" onClick={() => onRequestSwap(postId, cookName, ownerId)}>
+          <Repeat aria-hidden="true" />
+          Request Swap
+        </Button>
+      </div>
+    </div>
+  );
 }
