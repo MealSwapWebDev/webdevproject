@@ -86,7 +86,8 @@ export default function ProfileHeader({ userId, viewerId }) {
   }, [userId, viewerId, isOwnProfile]);
 
   // Preview the newly-picked avatar file, same pattern as CreatePost's
-  // meal-photo preview.
+  // meal-photo preview (setting state in the effect is intentional there too).
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!editAvatarFile) {
       setEditAvatarPreview("");
@@ -100,6 +101,7 @@ export default function ProfileHeader({ userId, viewerId }) {
       URL.revokeObjectURL(previewUrl);
     };
   }, [editAvatarFile]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const handleFollowToggle = async () => {
     if (!viewerId || isOwnProfile || followBusy) return;

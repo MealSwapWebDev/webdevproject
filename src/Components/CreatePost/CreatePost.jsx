@@ -34,7 +34,10 @@ export default function CreatePost({ onCancel, onCreated }) {
   const [analyzing, setAnalyzing] = useState(false);
   const [analyzeError, setAnalyzeError] = useState("");
 
-  // image preview effect
+  // image preview effect. Setting state here is intentional: the object URL
+  // is an external resource that must be created and revoked together in
+  // one effect to stay StrictMode-safe (see ImageCropModal.jsx).
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!imageFile) {
         setImagePreview("");
@@ -48,6 +51,7 @@ export default function CreatePost({ onCancel, onCreated }) {
         URL.revokeObjectURL(previewUrl);
     };
   }, [imageFile]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Analyze a newly-selected photo with Gemini, pre-fill the form from the
   // result, then reveal the form either way — a failed/unavailable

@@ -20,7 +20,9 @@ export default function ImageCropModal({ imageFile, aspect, cropShape = "rect", 
   // an effect) matters here: React StrictMode mounts effects, tears them
   // down, then mounts them again, so a cleanup-only effect would revoke the
   // one-and-only URL without anything recreating it — the image would then
-  // fail to load, rendering as solid black.
+  // fail to load, rendering as solid black. That's why setting state in this
+  // effect is intentional.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const previewUrl = URL.createObjectURL(imageFile);
     setImageSrc(previewUrl);
@@ -29,6 +31,7 @@ export default function ImageCropModal({ imageFile, aspect, cropShape = "rect", 
       URL.revokeObjectURL(previewUrl);
     };
   }, [imageFile]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const handleCropComplete = useCallback((_croppedArea, pixelCrop) => {
     setCroppedAreaPixels(pixelCrop);
