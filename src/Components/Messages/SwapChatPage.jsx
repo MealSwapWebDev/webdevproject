@@ -4,6 +4,8 @@ import Parse from "parse";
 import Navbar from "../Navigation/Navbar.jsx";
 import SwapMap from "../Map/SwapMap.jsx";
 import MessageThread from "./MessageThread.jsx";
+import TransactionBadge from "../Shared/TransactionBadge.jsx";
+import { Card, CardContent, CardDescription, CardHeader } from "../ui/card.jsx";
 import {
   getSwapSessionById,
   confirmMeetup,
@@ -122,19 +124,30 @@ export default function SwapChatPage() {
 
       <Link to="/messages">&larr; Back to messages</Link>
 
-      <h2>Swap chat with {otherUserName}</h2>
-      <p className="swap-chat-subtitle">
-        About: {post ? post.get("title") || "a meal post" : "a meal post"}
-      </p>
+      {/* Header + meetup map as one Card, matching the feed and post pages.
+          The message thread below keeps the Messages layout. */}
+      <Card className="mt-4 gap-4 text-left">
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="m-0 text-xl">Swap chat with {otherUserName}</h2>
+            {post && <TransactionBadge type={post.get("transactionType")} />}
+          </div>
+          <CardDescription>
+            About: {post ? post.get("title") || "a meal post" : "a meal post"}
+          </CardDescription>
+        </CardHeader>
 
-      <SwapMap
-        myLocation={myLocation}
-        otherUserName={otherUserName}
-        otherLocation={otherLocation}
-        meetup={meetup}
-        onSetMyLocation={handleSetMyLocation}
-        onConfirmMeetup={handleConfirmMeetup}
-      />
+        <CardContent>
+          <SwapMap
+            myLocation={myLocation}
+            otherUserName={otherUserName}
+            otherLocation={otherLocation}
+            meetup={meetup}
+            onSetMyLocation={handleSetMyLocation}
+            onConfirmMeetup={handleConfirmMeetup}
+          />
+        </CardContent>
+      </Card>
 
       {/* Same thread as the two users' direct messages (/messages/dm/:otherUserId). */}
       {otherUserId ? (

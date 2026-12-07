@@ -5,6 +5,8 @@ import "leaflet/dist/leaflet.css";
 import "../../utils/leafletIconFix.js";
 import { computeMidpoint } from "../../utils/geo.js";
 import "./SwapMap.css";
+import { MapPinCheck } from "lucide-react";
+import { Button } from "../ui/button.jsx";
 
 // Default map center for when neither participant has set a location yet.
 const DEFAULT_CENTER = { lat: 41.7001, lng: -86.2379 }; // Notre Dame campus
@@ -17,10 +19,11 @@ const dotIcon = (color) =>
     iconAnchor: [8, 8],
   });
 
-const YOU_COLOR = "#2563eb";
-const THEM_COLOR = "#dc2626";
-const MIDPOINT_COLOR = "#16a34a";
-const MEETUP_COLOR = "#9333ea";
+// Pin colors come from the theme's chart tokens (index.css).
+const YOU_COLOR = "var(--chart-1)";
+const THEM_COLOR = "var(--chart-2)";
+const MIDPOINT_COLOR = "var(--chart-3)";
+const MEETUP_COLOR = "var(--chart-4)";
 
 const YOU_ICON = dotIcon(YOU_COLOR);
 const THEM_ICON = dotIcon(THEM_COLOR);
@@ -129,13 +132,14 @@ export default function SwapMap({
         {!myLocation && <p className="swap-map-hint">Drag your pin to set your location.</p>}
 
         {midpoint && !meetup && (
-          <button
+          <Button
             type="button"
-            className="swap-map-confirm-btn"
+            size="sm"
             onClick={() => onConfirmMeetup(midpoint.lat, midpoint.lng)}
           >
+            <MapPinCheck aria-hidden="true" />
             Set meetup spot at halfway point
-          </button>
+          </Button>
         )}
 
         {meetup && (
