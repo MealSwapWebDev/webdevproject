@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { checkUserAuth, createUser } from "../../Services/AuthService.js";
 import AuthForm from "./AuthForm.jsx";
+import AuthCard from "./AuthCard.jsx";
+import { Button } from "../ui/button.jsx";
 
 
 const AuthRegister = () => {
@@ -42,11 +44,20 @@ const AuthRegister = () => {
     };
 
     return (
-        <div>
-            <h2>Register</h2>
+        <AuthCard
+            title="Register"
+            description="Join Campus Food to share and swap meals."
+            footer={
+                <>
+                    Already have an account?
+                    <Button type="button" variant="link" className="h-auto p-0" onClick={() => navigate("/auth/login")}>
+                        Login
+                    </Button>
+                </>
+            }
+        >
             <AuthForm user={newUser} isLogin={false} onSubmit={onSubmitHandler} onChildChange={onChangeHandler} />
-            <button onClick={() => navigate("/auth/login")}>Login</button>
-        </div>
+        </AuthCard>
     );
 };
 export default AuthRegister;

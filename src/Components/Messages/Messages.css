@@ -32,9 +32,9 @@
   margin: 0 0 8px;
 }
 
-.messages-list-page a,
-.conversation-page a,
-.swap-chat-page a {
+.messages-list-page > :not(header) a,
+.conversation-page > :not(header) a,
+.swap-chat-page > :not(header) a {
   color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -56,14 +56,9 @@
   font-size: 0.85rem;
 }
 
-.swap-chat-subtitle {
-  color: var(--muted-foreground);
-  margin-top: -0.5rem;
-}
-
 /* ---- Direct-message inbox ---- */
 
-.messages-list-page .conversation-list-item a {
+.messages-list-page > :not(header) .conversation-list-item a {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;

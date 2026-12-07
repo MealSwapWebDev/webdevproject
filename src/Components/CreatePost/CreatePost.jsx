@@ -4,7 +4,7 @@ import { getCurrentUser } from "../../Services/AuthService.js";
 import { analyzeMealPhoto } from "../../Services/MealAnalysisService.js";
 import { DIETARY_TAGS } from "../../constants/dietaryTags.js";
 import LocationPicker from "./LocationPicker.jsx";
-import PhotoDropzone from "./PhotoDropzone.jsx";
+import PhotoDropzone from "../Shared/PhotoDropzone.jsx";
 import ImageCropModal from "../Shared/ImageCropModal.jsx";
 import { Loader2 } from "lucide-react";
 import { Button } from "../ui/button.jsx";

@@ -3,11 +3,12 @@ import { buttonVariants } from "../ui/button.jsx";
 import { cn } from "../../lib/utils.js";
 
 /**
- * Meal-photo file input for CreatePost. The real <input type="file"> stays in
- * the DOM (visually hidden but focusable) and its <label> is the visible
- * control, so clicking or pressing Enter/Space opens the file picker.
+ * Styled image file input (meal photos in CreatePost, avatars in
+ * ProfileHeader). The real <input type="file"> stays in the DOM (visually
+ * hidden but focusable) and its <label> is the visible control, so clicking
+ * or pressing Enter/Space opens the file picker.
  * - variant "dropzone": large dashed 4:3 area that shows the preview once set.
- * - variant "replace": compact outline button for swapping an existing photo.
+ * - variant "replace": compact outline button for picking/swapping a photo.
  * Picking a file calls onFileSelected(file) and clears the input so the same
  * file can be picked again, exactly like the original inline inputs.
  */
@@ -16,6 +17,7 @@ export default function PhotoDropzone({
   label,
   disabled = false,
   previewUrl = "",
+  previewAlt = "Selected meal preview",
   variant = "dropzone",
   onFileSelected,
 }) {
@@ -64,7 +66,7 @@ export default function PhotoDropzone({
         {previewUrl ? (
           <>
             <span className="sr-only">{label}</span>
-            <img src={previewUrl} alt="Selected meal preview" className="size-full rounded-lg object-cover" />
+            <img src={previewUrl} alt={previewAlt} className="size-full rounded-lg object-cover" />
           </>
         ) : (
           <>

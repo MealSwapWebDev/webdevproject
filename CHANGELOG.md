@@ -1,5 +1,38 @@
 # CHANGELOG
 
+## v0.5.0 - 2026-12-06
+
+**Added**
+
+- Tailwind CSS v4 (via @tailwindcss/vite) and shadcn/ui for plain JavaScript (User Story 4)
+- shadcn components in src/Components/ui: button, card, badge, dialog, input, textarea, label, select, separator
+- "Herb Garden" design system defined once as theme variables in index.css (colors, Plus Jakarta Sans font, 12px radius, soft shadows)
+- TransactionBadge with a distinct badge style per transaction type (Swap Only / Sell Only / Swap or Sell)
+- PhotoDropzone upload area with preview, shared by Create Post and Edit Profile
+- InvalidateMapSize helper so maps inside dialogs render at the correct size
+- Empty states for "no meals match your filters" and "no comments yet"
+
+**Changed**
+
+- Feed page: Airbnb-style split layout with post Cards on the left and a sticky full-height map on the right (stacked with a draggable divider on narrow screens)
+- Post cards show image, title, cook, location, prep date, servings, transaction and dietary-tag badges, with hover shadows
+- Like / Message / Request Swap use shadcn Buttons
+- Create Post opens in a shadcn Dialog with a sectioned form, upload area, spinners and clearer errors (same fields, validation and submit logic)
+- Image crop step is a nested shadcn Dialog
+- Post detail page and swap chat header/map restyled with Card, Badge and Button
+- Navbar, Profile, Login/Register restyled to match; Messages pages keep their layout with the new colors and font
+- Maps are isolated (z-0) so dialogs, dropdowns and the navbar always render above them
+
+**Fixed**
+
+- The @ import alias in vite.config.js pointed at the drive root instead of src/
+- Lint now passes (the 3 existing set-state-in-effect errors on image previews are documented exceptions)
+
+**Removed**
+
+- Vite template CSS (App.css, purple template variables, the fixed-width #root column)
+- CreatePostModal and the unused CreatePost.css, Feed.css, PostDetail.css, Profile.css, Navbar.module.css, ImageCropModal.css, LocationPicker.css and LocationConfirmMap.css
+
 ## v0.4.0 - 2026-12-06
 
 **Added**
