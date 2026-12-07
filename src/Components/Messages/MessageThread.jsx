@@ -4,6 +4,7 @@ import {
   getConversationId,
   getUserDisplayName,
   getMessagesByConversationId,
+  markConversationRead,
   sendMessage,
 } from "../../Services/MessageService.js";
 import { formatMessageTime } from "../../utils/formatMessageTime.js";
@@ -81,6 +82,11 @@ export default function MessageThread({ otherUserId, otherUserName, header }) {
         if (results.length > 0) {
           latestAtRef.current = results[results.length - 1].createdAt;
           setMessages((prev) => mergeMessages(prev, results.map(toViewMessage)));
+          // Opening (or already having open) this thread counts as reading
+          // everything fetched so far.
+          markConversationRead(currentUserId, conversationId).catch((readError) => {
+            console.error("Error marking conversation read:", readError);
+          });
         }
         setError("");
       } catch (loadError) {
@@ -111,7 +117,7 @@ export default function MessageThread({ otherUserId, otherUserName, header }) {
       cancelled = true;
       clearInterval(intervalId);
     };
-  }, [conversationId]);
+  }, [conversationId, currentUserId]);
 
   // Keep the newest message in view.
   useEffect(() => {

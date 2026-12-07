@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import Parse from "parse";
 import { getPostById, likePost, unlikePost } from "../../Services/PostService.js";
 import { createOrGetSwapSession } from "../../Services/SwapService.js";
+import { getUserDisplayName } from "../../Services/MessageService.js";
 import Navbar from "../Navigation/Navbar.jsx";
 import PostActions from "../Home/PostActions.jsx";
 import CommentSection from "../Home/CommentSection.jsx";
@@ -24,6 +25,10 @@ export default function PostDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [isLiked, setIsLiked] = useState(false);
+
+  // Guards against double-firing a swap request (e.g. a fast double-click)
+  // creating two SwapSession rows for the same (post, requester) pair.
+  const swapRequestPendingRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,11 +110,16 @@ export default function PostDetailPage() {
       return;
     }
 
+    if (swapRequestPendingRef.current) {
+      return;
+    }
+    swapRequestPendingRef.current = true;
+
     try {
       const session = await createOrGetSwapSession({
         postId: id,
         requesterId: currentUser.id,
-        requesterName: currentUser.get("firstName") || currentUser.get("username") || "A user",
+        requesterName: getUserDisplayName(currentUser),
         ownerId,
         ownerName: cookName,
       });
@@ -117,6 +127,8 @@ export default function PostDetailPage() {
     } catch (swapError) {
       console.error("Error starting swap chat:", swapError);
       alert("Could not start a swap chat. Please try again.");
+    } finally {
+      swapRequestPendingRef.current = false;
     }
   };
 

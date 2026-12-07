@@ -1,5 +1,5 @@
-import { useEffect, useMemo } from "react";
-import { MapContainer, TileLayer, Marker, Popup, Tooltip, ZoomControl, useMap } from "react-leaflet";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MapContainer, TileLayer, Marker, Popup, Tooltip, ZoomControl, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "../../utils/leafletIconFix.js";
@@ -27,11 +27,19 @@ const pinIcon = ({ hovered, selected }) => {
 };
 
 // Keeps the map framed around whichever pins are currently visible (e.g.
-// after the dietary-tag filter or search narrows the list).
+// after the dietary-tag filter or search narrows the list). Skips the very
+// first run so the initial view is whatever InitialView/FlyToUserLocation
+// set it to, instead of zooming out to fit every post on first load.
 function FitBoundsToPoints({ points }) {
   const map = useMap();
+  const isFirstRun = useRef(true);
 
   useEffect(() => {
+    if (isFirstRun.current) {
+      isFirstRun.current = false;
+      return;
+    }
+
     if (points.length === 0) return;
 
     if (points.length === 1) {
@@ -44,6 +52,38 @@ function FitBoundsToPoints({ points }) {
     // points is compared by value below, not by reference
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(points)]);
+
+  return null;
+}
+
+// Pans (once) to the user's location as soon as geolocation resolves,
+// instead of leaving the map at the default campus view.
+function FlyToUserLocation({ location }) {
+  const map = useMap();
+  const hasFlown = useRef(false);
+
+  useEffect(() => {
+    if (!location || hasFlown.current) return;
+    hasFlown.current = true;
+    map.flyTo([location.lat, location.lng], DEFAULT_ZOOM);
+  }, [map, location]);
+
+  return null;
+}
+
+// Reports the map's current visible bounds up to the parent (Home.jsx),
+// so the card list can be narrowed to only what's in view.
+function BoundsReporter({ onBoundsChange }) {
+  const map = useMapEvents({
+    moveend: () => onBoundsChange && onBoundsChange(map.getBounds()),
+    zoomend: () => onBoundsChange && onBoundsChange(map.getBounds()),
+  });
+
+  useEffect(() => {
+    if (onBoundsChange) onBoundsChange(map.getBounds());
+    // Only report the initial bounds once, on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return null;
 }
@@ -62,7 +102,37 @@ export default function FeedMap({
   onHoverPost,
   selectedPostId,
   onSelectPost,
+  onBoundsChange,
 }) {
+  // "pending" | "granted" | "denied" | "unsupported" — only used to show a
+  // small fallback note; the browser's own permission prompt is what
+  // actually asks the user to accept or deny location access.
+  const [locationStatus, setLocationStatus] = useState("pending");
+  const [userLocation, setUserLocation] = useState(null);
+
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      setLocationStatus("unsupported");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserLocation({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        });
+        setLocationStatus("granted");
+      },
+      () => {
+        setLocationStatus("denied");
+      },
+      { timeout: 10000 }
+    );
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
   const pins = useMemo(
     () =>
       posts
@@ -105,6 +175,8 @@ export default function FeedMap({
         />
 
         <FitBoundsToPoints points={points} />
+        <FlyToUserLocation location={userLocation} />
+        <BoundsReporter onBoundsChange={onBoundsChange} />
 
         {pins.map((pin) => (
           <Marker
@@ -150,6 +222,17 @@ export default function FeedMap({
       {pins.length === 0 && (
         <p className="feed-map-empty">
           None of the meals shown right now have a map location set yet.
+        </p>
+      )}
+
+      {locationStatus === "denied" && (
+        <p className="feed-map-empty">
+          Location access denied — showing the Notre Dame campus by default.
+        </p>
+      )}
+      {locationStatus === "unsupported" && (
+        <p className="feed-map-empty">
+          Your browser doesn't support location — showing the Notre Dame campus by default.
         </p>
       )}
     </div>

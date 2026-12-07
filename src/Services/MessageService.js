@@ -1,6 +1,7 @@
 import Parse from "parse";
 
 const Message = Parse.Object.extend("Message");
+const ConversationRead = Parse.Object.extend("ConversationRead");
 
 // Direct messages between two users. Both users share one thread, keyed by a
 // deterministic conversationId (the two user ids, sorted, joined with "_").
@@ -155,4 +156,71 @@ export const getConversationsForUserId = async (userId) => {
   });
 
   return Array.from(conversations.values());
+}
+
+// CREATE/UPDATE - marks every message in conversationId as read by userId,
+// as of right now. Upserts a single row per (userId, conversationId) pair,
+// rather than flagging individual messages, since there's no per-user write
+// access to someone else's sent Message (see the ACL above).
+export const markConversationRead = async (userId, conversationId) => {
+  if (!userId || !conversationId) {
+    return;
+  }
+
+  const existing = await withRetry(() =>
+    new Parse.Query(ConversationRead)
+      .equalTo("userId", userId)
+      .equalTo("conversationId", conversationId)
+      .first()
+  );
+
+  if (existing) {
+    existing.set("lastReadAt", new Date());
+    return existing.save();
+  }
+
+  const acl = new Parse.ACL();
+  acl.setPublicReadAccess(false);
+  acl.setPublicWriteAccess(false);
+  acl.setReadAccess(userId, true);
+  acl.setWriteAccess(userId, true);
+
+  const record = new ConversationRead({ userId, conversationId, lastReadAt: new Date() });
+  record.setACL(acl);
+
+  return record.save();
 };
+
+// READ - which of userId's conversations (direct messages and swap chats
+// both share the same conversationId scheme — see getConversationId above)
+// have a message from the other person newer than userId last read them.
+// Used for the unread badge on the navbar and the /messages page.
+export const getUnreadConversationIds = async (userId) => {
+  if (!userId) {
+    return new Set();
+  }
+
+  const [conversations, readRecords] = await Promise.all([
+    getConversationsForUserId(userId),
+    withRetry(() =>
+      new Parse.Query(ConversationRead).equalTo("userId", userId).limit(QUERY_LIMIT).find()
+    ),
+  ]);
+
+  const lastReadByConversation = new Map(
+    readRecords.map((record) => [record.get("conversationId"), record.get("lastReadAt")])
+  );
+
+  const unread = new Set();
+
+  conversations.forEach((conversation) => {
+    if (conversation.lastSenderId === userId) return;
+
+    const lastReadAt = lastReadByConversation.get(conversation.conversationId);
+    if (!lastReadAt || conversation.lastAt > lastReadAt) {
+      unread.add(conversation.conversationId);
+    }
+  });
+
+  return unread;
+};;

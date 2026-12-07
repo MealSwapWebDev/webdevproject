@@ -8,11 +8,12 @@ export default function FeedList({
   hoveredPostId,
   onHoverPost,
   selectedPostId,
+  emptyMessage = "No meals match your filters right now.",
 }) {
   if (meals.length === 0) {
     return (
       <p className="rounded-xl border border-dashed bg-card p-10 text-center text-muted-foreground">
-        No meals match your filters right now.
+        {emptyMessage}
       </p>
     );
   }

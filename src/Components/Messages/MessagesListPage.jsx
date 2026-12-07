@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Parse from "parse";
 import Navbar from "../Navigation/Navbar.jsx";
-import { getSwapSessionsForUserId, getOtherParticipantName } from "../../Services/SwapService.js";
-import { getConversationsForUserId } from "../../Services/MessageService.js";
+import { getSwapSessionsForUserId, getOtherParticipantName, getOtherParticipantId } from "../../Services/SwapService.js";
+import { getConversationId, getConversationsForUserId, getUnreadConversationIds } from "../../Services/MessageService.js";
 import { formatMessageTime } from "../../utils/formatMessageTime.js";
+import { cn } from "../../lib/utils.js";
 import UserAvatar from "../Shared/UserAvatar.jsx";
 import { Badge } from "../ui/badge.jsx";
 import { ChevronRight, Loader2, MessageCircle, Repeat } from "lucide-react";
@@ -32,6 +33,10 @@ export default function MessagesListPage() {
   const [conversationsLoading, setConversationsLoading] = useState(Boolean(currentUserId));
   const [conversationsError, setConversationsError] = useState("");
 
+  // conversationIds (shared by DM conversations and swap chats — see
+  // getConversationId) that have a message newer than the user last read.
+  const [unreadIds, setUnreadIds] = useState(new Set());
+
   useEffect(() => {
     if (!currentUserId) {
       return undefined;
@@ -41,9 +46,13 @@ export default function MessagesListPage() {
 
     const loadConversations = async () => {
       try {
-        const data = await getConversationsForUserId(currentUserId);
+        const [data, unread] = await Promise.all([
+          getConversationsForUserId(currentUserId),
+          getUnreadConversationIds(currentUserId),
+        ]);
         if (!cancelled) {
           setConversations(data);
+          setUnreadIds(unread);
           setConversationsError("");
         }
       } catch (loadError) {
@@ -121,6 +130,7 @@ export default function MessagesListPage() {
             <ul className="grid gap-2">
               {conversations.map((conversation) => {
                 const isLastMine = conversation.lastSenderId === currentUserId;
+                const isUnread = unreadIds.has(conversation.conversationId);
 
                 return (
                   <li key={conversation.conversationId}>
@@ -129,10 +139,21 @@ export default function MessagesListPage() {
                       state={{ otherUserName: conversation.otherUserName }}
                       className={ROW_CLASS}
                     >
-                      <UserAvatar name={conversation.otherUserName} />
+                      <span className="relative shrink-0">
+                        <UserAvatar name={conversation.otherUserName} />
+                        {isUnread && (
+                          <span
+                            className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-card bg-destructive"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </span>
                       <span className="grid min-w-0 flex-1 gap-0.5">
                         <span className="flex items-baseline justify-between gap-2">
-                          <span className="truncate font-semibold">{conversation.otherUserName}</span>
+                          <span className={cn("truncate", isUnread ? "font-bold" : "font-semibold")}>
+                            {conversation.otherUserName}
+                            {isUnread && <span className="sr-only"> (unread)</span>}
+                          </span>
                           <time
                             className="shrink-0 text-xs text-muted-foreground"
                             dateTime={conversation.lastAt ? conversation.lastAt.toISOString() : undefined}
@@ -140,7 +161,12 @@ export default function MessagesListPage() {
                             {formatMessageTime(conversation.lastAt)}
                           </time>
                         </span>
-                        <span className="truncate text-sm text-muted-foreground">
+                        <span
+                          className={cn(
+                            "truncate text-sm",
+                            isUnread ? "font-semibold text-foreground" : "text-muted-foreground"
+                          )}
+                        >
                           {isLastMine ? "You: " : ""}
                           {conversation.lastText}
                         </span>
@@ -173,7 +199,11 @@ export default function MessagesListPage() {
               {sessions.map((session) => {
                 const post = session.get("post");
                 const otherUserName = getOtherParticipantName(session, currentUser.id);
+                const otherUserId = getOtherParticipantId(session, currentUser.id);
                 const status = session.get("status") || "pending";
+                const conversationId =
+                  otherUserId ? getConversationId(currentUser.id, otherUserId) : null;
+                const isUnread = Boolean(conversationId) && unreadIds.has(conversationId);
 
                 return (
                   <li key={session.id}>
@@ -183,10 +213,24 @@ export default function MessagesListPage() {
                         <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground">
                           <Repeat className="size-2.5" aria-hidden="true" />
                         </span>
+                        {isUnread && (
+                          <span
+                            className="absolute -top-0.5 -left-0.5 size-3 rounded-full border-2 border-card bg-destructive"
+                            aria-hidden="true"
+                          />
+                        )}
                       </span>
                       <span className="grid min-w-0 flex-1 gap-0.5">
-                        <span className="truncate font-semibold">{otherUserName}</span>
-                        <span className="truncate text-sm text-muted-foreground">
+                        <span className={cn("truncate", isUnread ? "font-bold" : "font-semibold")}>
+                          {otherUserName}
+                          {isUnread && <span className="sr-only"> (unread)</span>}
+                        </span>
+                        <span
+                          className={cn(
+                            "truncate text-sm",
+                            isUnread ? "font-semibold text-foreground" : "text-muted-foreground"
+                          )}
+                        >
                           {post ? post.get("title") || "a meal post" : "a meal post"}
                         </span>
                       </span>

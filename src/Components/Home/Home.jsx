@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Parse from "parse";
 import { getAllPosts, likePost, unlikePost } from "../../Services/PostService.js";
 import { createOrGetSwapSession } from "../../Services/SwapService.js";
+import { getUserDisplayName } from "../../Services/MessageService.js";
 import FeedList from "./FeedList.jsx";
 import Navbar from "../Navigation/Navbar.jsx";
 import FeedMap from "../Map/FeedMap.jsx";
@@ -32,11 +33,23 @@ function Home() {
   const [hoveredPostId, setHoveredPostId] = useState(null);
   const [selectedPostId, setSelectedPostId] = useState(null);
 
+  // Current visible bounds of the companion map (a Leaflet LatLngBounds),
+  // used to narrow the card list to only what's in view. Null until the
+  // map reports its first bounds.
+  const [mapBounds, setMapBounds] = useState(null);
+  const handleBoundsChange = useCallback((bounds) => {
+    setMapBounds(bounds);
+  }, []);
+
   // Draggable split between the map and the card list when they're
   // stacked (narrow viewport) — has no effect in the side-by-side layout.
   const [mapPaneHeight, setMapPaneHeight] = useState(320);
   const layoutRef = useRef(null);
   const isDraggingRef = useRef(false);
+
+  // Guards against double-firing a swap request (e.g. a fast double-click)
+  // creating two SwapSession rows for the same (post, requester) pair.
+  const pendingSwapRequestsRef = useRef(new Set());
 
   const handleResizeStart = useCallback((e) => {
     e.preventDefault();
@@ -157,11 +170,16 @@ function Home() {
       return;
     }
 
+    if (pendingSwapRequestsRef.current.has(postId)) {
+      return;
+    }
+    pendingSwapRequestsRef.current.add(postId);
+
     try {
       const session = await createOrGetSwapSession({
         postId,
         requesterId: currentUser.id,
-        requesterName: currentUser.get("firstName") || currentUser.get("username") || "A user",
+        requesterName: getUserDisplayName(currentUser),
         ownerId,
         ownerName: cookName,
       });
@@ -169,6 +187,8 @@ function Home() {
     } catch (swapError) {
       console.error("Error starting swap chat:", swapError);
       alert("Could not start a swap chat. Please try again.");
+    } finally {
+      pendingSwapRequestsRef.current.delete(postId);
     }
   };
 
@@ -177,9 +197,13 @@ function Home() {
     const dietaryTags = post.get("dietaryTags") || [];
     const title = post.get("title") || "";
     const cookName = post.get("cookName") || "";
-    // const postTransactionType = post.get("transactionType");
+    const postTransactionType = post.get("transactionType") || "";
 
     if (filter !== "All" && !dietaryTags.includes(filter)) {
+      return false;
+    }
+
+    if (transactionType !== "All" && postTransactionType !== transactionType) {
       return false;
     }
 
@@ -191,6 +215,17 @@ function Home() {
 
     return true;
   });
+
+  // Further narrow the card list to posts currently in the map's visible
+  // area. Posts without a geoLocation have no pin to be "in view", so they
+  // stay visible regardless (same as before this feature existed).
+  const visibleMeals = mapBounds
+    ? filteredMeals.filter((post) => {
+        const geo = post.get("geoLocation");
+        if (!geo) return true;
+        return mapBounds.contains([geo.latitude, geo.longitude]);
+      })
+    : filteredMeals;
 
   const currentUserId = Parse.User.current()?.id;
   const likes = currentUserId
@@ -311,6 +346,7 @@ function Home() {
               onHoverPost={setHoveredPostId}
               selectedPostId={selectedPostId}
               onSelectPost={setSelectedPostId}
+              onBoundsChange={handleBoundsChange}
             />
           </div>
 
@@ -326,13 +362,18 @@ function Home() {
 
           <div className="min-w-0 min-[900px]:order-1">
             <FeedList
-              meals={filteredMeals}
+              meals={visibleMeals}
               likes={likes}
               onLike={handleLike}
               onRequestSwap={handleSwapRequest}
               hoveredPostId={hoveredPostId}
               onHoverPost={setHoveredPostId}
               selectedPostId={selectedPostId}
+              emptyMessage={
+                filteredMeals.length > 0
+                  ? "No meals in the current map view — pan or zoom out to see more."
+                  : "No meals match your filters right now."
+              }
             />
           </div>
         </div>
