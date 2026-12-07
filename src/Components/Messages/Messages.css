@@ -1,26 +1,69 @@
+/* ---- Page frame ----
+   Keeps the Messages pages' original layout. They used to inherit the old
+   #root box (1126px, centered, centered text) and browser default heading,
+   list and link styles, which Tailwind's base reset removes, so those are
+   reproduced here explicitly. Only colors and fonts follow the new theme. */
+
+.messages-list-page,
+.conversation-page,
+.swap-chat-page {
+  text-align: center;
+  padding-bottom: 2rem;
+}
+
+.messages-list-page > :not(header),
+.conversation-page > :not(header),
+.swap-chat-page > :not(header) {
+  width: 1126px;
+  max-width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.messages-list-page h1,
+.conversation-page h1,
+.swap-chat-page h1 {
+  margin-block: 32px;
+}
+
+.messages-list-page h2,
+.conversation-page h2,
+.swap-chat-page h2 {
+  margin: 0 0 8px;
+}
+
+.messages-list-page a,
+.conversation-page a,
+.swap-chat-page a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .messages-list {
   list-style: none;
+  margin: 1em 0;
   padding: 0;
 }
 
 .messages-list-item {
   padding: 0.75rem 0;
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid var(--border);
 }
 
 .messages-list-status {
-  color: #777;
+  color: var(--muted-foreground);
   font-size: 0.85rem;
 }
 
 .swap-chat-subtitle {
-  color: #555;
+  color: var(--muted-foreground);
   margin-top: -0.5rem;
 }
 
 /* ---- Direct-message inbox ---- */
 
-.conversation-list-item a {
+.messages-list-page .conversation-list-item a {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -39,7 +82,7 @@
 }
 
 .conversation-preview {
-  color: #555;
+  color: var(--muted-foreground);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -52,6 +95,7 @@
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 8px;
+  background: var(--card);
   text-align: left;
 }
 
@@ -74,15 +118,15 @@
 
 .message-bubble.mine {
   align-self: flex-end;
-  background: var(--accent);
-  color: #fff;
+  background: var(--primary);
+  color: var(--primary-foreground);
   border-bottom-right-radius: 4px;
 }
 
 .message-bubble.theirs {
   align-self: flex-start;
-  background: var(--code-bg);
-  color: var(--text-h);
+  background: var(--muted);
+  color: var(--foreground);
   border-bottom-left-radius: 4px;
 }
 
@@ -108,7 +152,7 @@
 }
 
 .message-empty {
-  color: #777;
+  color: var(--muted-foreground);
 }
 
 .message-composer {
@@ -118,8 +162,6 @@
 
 .message-composer input {
   flex: 1;
-  padding: 0.5rem;
-  box-sizing: border-box;
 }
 
 /* Hidden visually but still read by screen readers. */

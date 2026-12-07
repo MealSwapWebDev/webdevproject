@@ -7,6 +7,8 @@ import {
   sendMessage,
 } from "../../Services/MessageService.js";
 import { formatMessageTime } from "../../utils/formatMessageTime.js";
+import { Input } from "../ui/input.jsx";
+import { Button } from "../ui/button.jsx";
 import "./Messages.css";
 
 // How often to check for new messages from the other user. Polling (rather
@@ -192,7 +194,7 @@ export default function MessageThread({ otherUserId, otherUserName }) {
         <label htmlFor="message-input" className="visually-hidden">
           Message {otherUserName}
         </label>
-        <input
+        <Input
           id="message-input"
           type="text"
           value={draft}
@@ -201,9 +203,9 @@ export default function MessageThread({ otherUserId, otherUserName }) {
           autoComplete="off"
           maxLength={2000}
         />
-        <button type="submit" disabled={sending || !draft.trim()}>
+        <Button type="submit" disabled={sending || !draft.trim()}>
           {sending ? "Sending..." : "Send"}
-        </button>
+        </Button>
       </form>
 
       {sendError && <p role="alert">{sendError}</p>}
