@@ -58,7 +58,9 @@ export default function CommentSection({ postId }) {
       setError("");
       const savedComment = await createComment({
         userId: currentUser.id,
-        firstName: currentUser.get("firstName") || "",
+        // Fall back to username (then createComment's own "Anonymous"
+        // default) for accounts whose _User record has no firstName set.
+        firstName: currentUser.get("firstName") || currentUser.get("username") || "",
         lastName: currentUser.get("lastName") || "",
         userComment: text,
         postId: postId,

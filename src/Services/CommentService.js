@@ -38,8 +38,11 @@ export const createComment = ({
   const post = Post.createWithoutData(postId);
   const comment = new Comment({
     userId,
-    firstName,
-    lastName,
+    // The backend requires a non-empty firstName; an account whose _User
+    // record never had one set (e.g. predates the signup form collecting
+    // it) would otherwise fail every single comment attempt.
+    firstName: firstName || "Anonymous",
+    lastName: lastName || "",
     userComment,
     postPointer: post,
   });
