@@ -12,6 +12,7 @@ export default function CommentSection({ postId }) {
   const [newComment, setNewComment] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   // load comments for this specific post
   useEffect(() => {
@@ -43,13 +44,15 @@ export default function CommentSection({ postId }) {
     e.preventDefault();
 
     const text = newComment.trim();
-    if (!text) return;
+    if (!text || submitting) return;
 
     const currentUser = getCurrentUser();
     if (!currentUser) {
       setError("You must be logged in to comment.");
       return;
     }
+
+    setSubmitting(true);
 
     try {
       setError("");
@@ -70,8 +73,10 @@ export default function CommentSection({ postId }) {
     } catch (error) {
       console.error("Error saving comment:", error);
       setError("Could not post your comment. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
-  };  
+  };
 
   return (
     <section className="grid gap-4" aria-labelledby="comments-heading">
@@ -117,11 +122,12 @@ export default function CommentSection({ postId }) {
           id="comment-input"
           type="text"
           value={newComment}
-          onInput={handleInput}
+          onChange={handleInput}
           placeholder="Ask a question or leave a note..."
+          disabled={submitting}
         />
-        <Button type="submit" disabled={!newComment.trim()}>
-          Post
+        <Button type="submit" disabled={!newComment.trim() || submitting}>
+          {submitting ? "Posting..." : "Post"}
         </Button>
       </form>
     </section>
