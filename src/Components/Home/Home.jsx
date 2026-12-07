@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Parse from "parse";
 import { getAllPosts, likePost, unlikePost } from "../../Services/PostService.js";
 import { createOrGetSwapSession } from "../../Services/SwapService.js";
+import { getUserDisplayName } from "../../Services/MessageService.js";
 import FeedList from "./FeedList.jsx";
 import Navbar from "../Navigation/Navbar.jsx";
 import FeedMap from "../Map/FeedMap.jsx";
@@ -45,6 +46,10 @@ function Home() {
   const [mapPaneHeight, setMapPaneHeight] = useState(320);
   const layoutRef = useRef(null);
   const isDraggingRef = useRef(false);
+
+  // Guards against double-firing a swap request (e.g. a fast double-click)
+  // creating two SwapSession rows for the same (post, requester) pair.
+  const pendingSwapRequestsRef = useRef(new Set());
 
   const handleResizeStart = useCallback((e) => {
     e.preventDefault();
@@ -165,11 +170,16 @@ function Home() {
       return;
     }
 
+    if (pendingSwapRequestsRef.current.has(postId)) {
+      return;
+    }
+    pendingSwapRequestsRef.current.add(postId);
+
     try {
       const session = await createOrGetSwapSession({
         postId,
         requesterId: currentUser.id,
-        requesterName: currentUser.get("firstName") || currentUser.get("username") || "A user",
+        requesterName: getUserDisplayName(currentUser),
         ownerId,
         ownerName: cookName,
       });
@@ -177,6 +187,8 @@ function Home() {
     } catch (swapError) {
       console.error("Error starting swap chat:", swapError);
       alert("Could not start a swap chat. Please try again.");
+    } finally {
+      pendingSwapRequestsRef.current.delete(postId);
     }
   };
 
@@ -185,9 +197,13 @@ function Home() {
     const dietaryTags = post.get("dietaryTags") || [];
     const title = post.get("title") || "";
     const cookName = post.get("cookName") || "";
-    // const postTransactionType = post.get("transactionType");
+    const postTransactionType = post.get("transactionType") || "";
 
     if (filter !== "All" && !dietaryTags.includes(filter)) {
+      return false;
+    }
+
+    if (transactionType !== "All" && postTransactionType !== transactionType) {
       return false;
     }
 

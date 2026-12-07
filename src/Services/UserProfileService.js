@@ -38,7 +38,10 @@ export const ensureUserProfile = async (user) => {
 
   const userPointer = Parse.User.createWithoutData(user.id);
 
-  const existing = await new Parse.Query(UserProfile).equalTo("user", userPointer).first();
+  const existing = await new Parse.Query(UserProfile)
+    .equalTo("user", userPointer)
+    .ascending("createdAt")
+    .first();
 
   if (existing) {
     return existing;
@@ -53,7 +56,29 @@ export const ensureUserProfile = async (user) => {
     avatarUrl: "",
   });
 
-  return profile.save();
+  await profile.save();
+
+  // Same race as SwapService's createOrGetSwapSession: two near-simultaneous
+  // calls (e.g. both login and a mounted ProfileHeader self-healing at once)
+  // can both miss the "existing" check above and each create a row. Re-check
+  // after saving and keep only the oldest.
+  const allForUser = await new Parse.Query(UserProfile)
+    .equalTo("user", userPointer)
+    .ascending("createdAt")
+    .find();
+
+  if (allForUser.length <= 1) {
+    return profile;
+  }
+
+  const [winner, ...duplicates] = allForUser;
+  await Promise.all(
+    duplicates
+      .filter((duplicate) => duplicate.id !== winner.id)
+      .map((duplicate) => duplicate.destroy().catch(() => {}))
+  );
+
+  return winner;
 };
 
 // READ - the public profile for any userId, not just the current session's
@@ -65,7 +90,9 @@ export const getUserProfile = (userId) => {
 
   const userPointer = Parse.User.createWithoutData(userId);
 
-  return withRetry(() => new Parse.Query(UserProfile).equalTo("user", userPointer).first());
+  return withRetry(() =>
+    new Parse.Query(UserProfile).equalTo("user", userPointer).ascending("createdAt").first()
+  );
 };
 
 // UPDATE - the current user editing their own bio/avatar/name.
@@ -75,7 +102,10 @@ export const updateUserProfile = async (userId, { firstName, lastName, bio, avat
   }
 
   const userPointer = Parse.User.createWithoutData(userId);
-  const profile = await new Parse.Query(UserProfile).equalTo("user", userPointer).first();
+  const profile = await new Parse.Query(UserProfile)
+    .equalTo("user", userPointer)
+    .ascending("createdAt")
+    .first();
 
   if (!profile) {
     throw new Error("No profile found for this user.");

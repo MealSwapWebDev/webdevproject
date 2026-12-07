@@ -37,6 +37,7 @@ export const createOrGetSwapSession = async ({
   const existing = await new Parse.Query(SwapSession)
     .equalTo("post", postPointer)
     .equalTo("requester", requesterPointer)
+    .ascending("createdAt")
     .first();
 
   if (existing) {
@@ -52,7 +53,31 @@ export const createOrGetSwapSession = async ({
     status: "pending",
   });
 
-  return session.save();
+  await session.save();
+
+  // There's no backend transaction/unique-index support on this app, so a
+  // near-simultaneous duplicate request (e.g. a fast double-click) can race
+  // past the "existing" check above and create a second session for the
+  // same (post, requester) pair. Re-check right after saving: if that
+  // happened, keep only the oldest row and discard the rest.
+  const allForPair = await new Parse.Query(SwapSession)
+    .equalTo("post", postPointer)
+    .equalTo("requester", requesterPointer)
+    .ascending("createdAt")
+    .find();
+
+  if (allForPair.length <= 1) {
+    return session;
+  }
+
+  const [winner, ...duplicates] = allForPair;
+  await Promise.all(
+    duplicates
+      .filter((duplicate) => duplicate.id !== winner.id)
+      .map((duplicate) => duplicate.destroy().catch(() => {}))
+  );
+
+  return winner;
 };
 
 // READ - get a single swap session. Deliberately does NOT .include()
