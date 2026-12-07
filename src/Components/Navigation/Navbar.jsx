@@ -1,8 +1,9 @@
 import { Link, NavLink } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { House, LogOut, MessageCircle, Plus, User, UtensilsCrossed } from "lucide-react";
 import { logoutUser, getCurrentUser } from "../../Services/AuthService.js";
+import { getUnreadConversationIds } from "../../Services/MessageService.js";
 import CreatePost from "../CreatePost/CreatePost.jsx";
 import { Button, buttonVariants } from "../ui/button.jsx";
 import {
@@ -21,10 +22,42 @@ const navLinkClass = ({ isActive }) =>
     isActive && "bg-secondary text-secondary-foreground"
   );
 
+// How often to re-check for unread messages (same cadence as the
+// /messages page's own conversation polling).
+const UNREAD_POLL_MS = 10000;
+
 function Navbar() {
   const navigate = useNavigate();
   const [showCreatePost, setShowCreatePost] = useState(false);
+  const [hasUnread, setHasUnread] = useState(false);
   const currentUser = getCurrentUser();
+  const currentUserId = currentUser?.id;
+
+  useEffect(() => {
+    if (!currentUserId) return undefined;
+
+    let cancelled = false;
+
+    const checkUnread = async () => {
+      try {
+        const unreadIds = await getUnreadConversationIds(currentUserId);
+        if (!cancelled) setHasUnread(unreadIds.size > 0);
+      } catch (error) {
+        console.error("Error checking for unread messages:", error);
+      }
+    };
+
+    checkUnread();
+
+    const intervalId = setInterval(() => {
+      if (!document.hidden) checkUnread();
+    }, UNREAD_POLL_MS);
+
+    return () => {
+      cancelled = true;
+      clearInterval(intervalId);
+    };
+  }, [currentUserId]);
 
   const handleLogout = async () => {
     try {
@@ -57,8 +90,17 @@ function Navbar() {
             Home
           </NavLink>
           <NavLink to="/messages" className={navLinkClass}>
-            <MessageCircle aria-hidden="true" />
+            <span className="relative">
+              <MessageCircle aria-hidden="true" />
+              {hasUnread && (
+                <span
+                  className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-destructive"
+                  aria-hidden="true"
+                />
+              )}
+            </span>
             Messages
+            {hasUnread && <span className="sr-only"> (unread messages)</span>}
           </NavLink>
           <NavLink to={`/Profile/${currentUser?.id}`} className={navLinkClass}>
             <User aria-hidden="true" />
