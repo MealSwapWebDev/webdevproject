@@ -32,6 +32,14 @@ function Home() {
   const [hoveredPostId, setHoveredPostId] = useState(null);
   const [selectedPostId, setSelectedPostId] = useState(null);
 
+  // Current visible bounds of the companion map (a Leaflet LatLngBounds),
+  // used to narrow the card list to only what's in view. Null until the
+  // map reports its first bounds.
+  const [mapBounds, setMapBounds] = useState(null);
+  const handleBoundsChange = useCallback((bounds) => {
+    setMapBounds(bounds);
+  }, []);
+
   // Draggable split between the map and the card list when they're
   // stacked (narrow viewport) — has no effect in the side-by-side layout.
   const [mapPaneHeight, setMapPaneHeight] = useState(320);
@@ -192,6 +200,17 @@ function Home() {
     return true;
   });
 
+  // Further narrow the card list to posts currently in the map's visible
+  // area. Posts without a geoLocation have no pin to be "in view", so they
+  // stay visible regardless (same as before this feature existed).
+  const visibleMeals = mapBounds
+    ? filteredMeals.filter((post) => {
+        const geo = post.get("geoLocation");
+        if (!geo) return true;
+        return mapBounds.contains([geo.latitude, geo.longitude]);
+      })
+    : filteredMeals;
+
   const currentUserId = Parse.User.current()?.id;
   const likes = currentUserId
     ? posts.filter((post) => (post.get("likedBy") || []).includes(currentUserId)).map((post) => post.id)
@@ -311,6 +330,7 @@ function Home() {
               onHoverPost={setHoveredPostId}
               selectedPostId={selectedPostId}
               onSelectPost={setSelectedPostId}
+              onBoundsChange={handleBoundsChange}
             />
           </div>
 
@@ -326,13 +346,18 @@ function Home() {
 
           <div className="min-w-0 min-[900px]:order-1">
             <FeedList
-              meals={filteredMeals}
+              meals={visibleMeals}
               likes={likes}
               onLike={handleLike}
               onRequestSwap={handleSwapRequest}
               hoveredPostId={hoveredPostId}
               onHoverPost={setHoveredPostId}
               selectedPostId={selectedPostId}
+              emptyMessage={
+                filteredMeals.length > 0
+                  ? "No meals in the current map view — pan or zoom out to see more."
+                  : "No meals match your filters right now."
+              }
             />
           </div>
         </div>
