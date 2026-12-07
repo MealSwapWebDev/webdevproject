@@ -4,24 +4,28 @@
 
 **Added**
 
-- Direct messages between users (User Story 3), stored in the Back4App `Message` class
-- MessageService with send, conversation, and inbox queries (retry once on Back4App 500s)
-- Shared conversationId per pair of users (sorted user ids joined with "_")
-- Per-message ACL so only the sender and receiver can read a message
-- "Message" button on posts (hidden on your own posts) that opens a chat with the cook
-- Conversations list on /messages with the other user's name, last message preview, newest first
-- Conversation page at /messages/dm/:otherUserId with sent/received message bubbles
-- Polling for new messages (every 4s in a chat, every 10s on the inbox) without a page reload
-- Empty states for "no conversations yet" and "no messages yet"
+- Added direct messages between users with MessageService (User Story 3)
+- Added private messages (only sender and receiver can read them)
+- Added Message button on posts and conversation page at /messages/dm/:otherUserId
+- Added auto-refresh for new messages
+- Added Tailwind CSS v4 and shadcn/ui components (User Story 4)
+- Added "Herb Garden" theme colors and font in index.css
+- Added shared TransactionBadge, PhotoDropzone, UserAvatar and ChatHeader components
 
 **Changed**
 
-- Swap chat page now shows the real message thread instead of the "coming soon" placeholder
-- /messages now has separate "Conversations" and "Swap chats" sections
+- Renamed the site to Forkful
+- Changed feed to a split layout with post cards and a sticky map
+- Moved Create Post into a dialog
+- Restyled post detail, swap chat, Navbar, Profile and Login/Register pages
+- Restyled Messages in an Instagram-DM style
+- Changed swap chat to show the real message thread
+- Fixed the @ import alias and lint errors
 
 **Removed**
 
-- MessageThreadPlaceholder component (replaced by MessageThread)
+- Removed old Vite template CSS and per-page CSS files
+- Removed CreatePostModal and MessageThreadPlaceholder
 
 ## v0.3.0 - 2026-11-6
 

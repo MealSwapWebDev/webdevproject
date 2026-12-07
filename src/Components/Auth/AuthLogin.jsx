@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { checkUserAuth, loginUser } from "../../Services/AuthService.js";
 import AuthForm from "./AuthForm.jsx";
+import AuthCard from "./AuthCard.jsx";
+import { Button } from "../ui/button.jsx";
 
 
 const AuthLogin = () => {
@@ -40,11 +42,20 @@ const AuthLogin = () => {
     };
 
     return (
-        <div>
-            <h2>Login</h2>
+        <AuthCard
+            title="Login"
+            description="Welcome back to Forkful."
+            footer={
+                <>
+                    New here?
+                    <Button type="button" variant="link" className="h-auto p-0" onClick={() => navigate("/auth/register")}>
+                        Register
+                    </Button>
+                </>
+            }
+        >
             <AuthForm user={currentUser} isLogin={true} onSubmit={onSubmitHandler} onChildChange={onChangeHandler} />
-            <button onClick={() => navigate("/auth/register")}>Register</button>
-        </div>
+        </AuthCard>
     );
 };
 export default AuthLogin;

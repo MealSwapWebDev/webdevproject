@@ -6,8 +6,13 @@ import { createOrGetSwapSession } from "../../Services/SwapService.js";
 import Navbar from "../Navigation/Navbar.jsx";
 import PostActions from "../Home/PostActions.jsx";
 import CommentSection from "../Home/CommentSection.jsx";
-import "../Home/Feed.css";
-import "./PostDetail.css";
+import TransactionBadge from "../Shared/TransactionBadge.jsx";
+import { CalendarDays, ChevronLeft, Loader2, MapPin, Repeat, Users } from "lucide-react";
+import { Badge } from "../ui/badge.jsx";
+import { Button } from "../ui/button.jsx";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../ui/card.jsx";
+import { Separator } from "../ui/separator.jsx";
+import { formatPrepDate } from "../../utils/formatPrepDate.js";
 
 // The full single-post page: everything that doesn't fit on the
 // minimalistic feed card (description, extra details, comments) lives here.
@@ -83,19 +88,26 @@ export default function PostDetailPage() {
 
   if (loading) {
     return (
-      <div className="post-detail-page">
+      <div className="min-h-svh">
         <Navbar />
-        <p>Loading post...</p>
+        <p className="flex items-center justify-center gap-2 py-24 text-muted-foreground">
+          <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+          Loading post...
+        </p>
       </div>
     );
   }
 
   if (error || !post) {
     return (
-      <div className="post-detail-page">
+      <div className="min-h-svh">
         <Navbar />
-        <p role="alert">{error || "Post not found."}</p>
-        <Link to="/">Back to feed</Link>
+        <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-24 text-center">
+          <p role="alert" className="text-destructive">{error || "Post not found."}</p>
+          <Button asChild variant="outline">
+            <Link to="/">Back to feed</Link>
+          </Button>
+        </div>
       </div>
     );
   }
@@ -113,80 +125,126 @@ export default function PostDetailPage() {
   const swapPreference = post.get("swapPreference");
 
   return (
-    <div className="post-detail-page">
+    <div className="min-h-svh">
       <Navbar />
 
-      <Link to="/" className="back-link">← Back to feed</Link>
+      <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
+        <Button asChild variant="ghost" size="sm" className="-ml-2 mb-4">
+          <Link to="/">
+            <ChevronLeft aria-hidden="true" />
+            Back to feed
+          </Link>
+        </Button>
 
-      <div className="post-detail-card">
-        <div className="cook-header">
-          <div>
+        {/* Listing header */}
+        <h1>{title}</h1>
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <span>
+            by{" "}
             {ownerId ? (
-              <Link to={`/Profile/${ownerId}`}><h3>{cookName}</h3></Link>
+              <Link to={`/Profile/${ownerId}`} className="font-medium text-foreground hover:underline">
+                {cookName}
+              </Link>
             ) : (
-              <h3>{cookName}</h3>
+              <span className="font-medium text-foreground">{cookName}</span>
             )}
-            <span className="location">{location}</span>
-          </div>
-        </div>
+          </span>
+          {location && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="flex items-center gap-1">
+                <MapPin className="size-4" aria-hidden="true" />
+                {location}
+              </span>
+            </>
+          )}
+        </p>
 
-        <div className="meal-image-frame">
+        <div className="mt-5 aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted sm:aspect-[16/9]">
           {imageUrl ? (
-            <img src={imageUrl} alt={title} className="meal-image" />
+            <img src={imageUrl} alt={title} className="size-full object-cover" />
           ) : (
-            <div className="meal-image-placeholder" aria-hidden="true">🍽️</div>
+            <div className="flex size-full items-center justify-center text-6xl opacity-60" aria-hidden="true">
+              🍽️
+            </div>
           )}
         </div>
 
-        <div className="card-content">
-          <h2>{title}</h2>
-          {description && <p>{description}</p>}
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+          {/* Left column: about + discussion */}
+          <div className="grid gap-8">
+            <section className="grid gap-4" aria-labelledby="about-heading">
+              <h2 id="about-heading" className="text-lg">About this meal</h2>
+              {description && <p className="leading-relaxed text-foreground/90">{description}</p>}
 
-          <div className="tags">
-            {dietaryTags.map((tag) => (
-              <span key={tag} className="tag-pill">{tag}</span>
-            ))}
+              {dietaryTags.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {dietaryTags.map((tag) => (
+                    <Badge key={tag} variant="outline">{tag}</Badge>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <Separator />
+
+            <CommentSection postId={post.id} />
           </div>
 
-          <dl className="post-detail-meta">
-            {servingsAvailable != null && servingsAvailable !== "" && (
-              <>
-                <dt>Servings available</dt>
-                <dd>{servingsAvailable}</dd>
-              </>
-            )}
-            {prepDate && (
-              <>
-                <dt>Prepared on</dt>
-                <dd>{prepDate}</dd>
-              </>
-            )}
-            {transactionType && (
-              <>
-                <dt>Transaction type</dt>
-                <dd>{transactionType}</dd>
-              </>
-            )}
-            {swapPreference && (
-              <>
-                <dt>Looking to swap for</dt>
-                <dd>{swapPreference}</dd>
-              </>
-            )}
-          </dl>
+          {/* Right column: Airbnb-style sticky details card */}
+          <Card className="gap-4 lg:sticky lg:top-20">
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between gap-2 text-base">
+                Swap details
+                <TransactionBadge type={transactionType} />
+              </CardTitle>
+            </CardHeader>
+
+            <CardContent>
+              <dl className="grid gap-3 text-sm">
+                {servingsAvailable != null && servingsAvailable !== "" && (
+                  <div className="flex items-start gap-3">
+                    <Users className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <dt className="text-muted-foreground">Servings available</dt>
+                    <dd className="ml-auto font-medium">{servingsAvailable}</dd>
+                  </div>
+                )}
+                {prepDate && (
+                  <div className="flex items-start gap-3">
+                    <CalendarDays className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <dt className="text-muted-foreground">Prepared on</dt>
+                    <dd className="ml-auto font-medium">{formatPrepDate(prepDate)}</dd>
+                  </div>
+                )}
+                {transactionType && (
+                  <div className="flex items-start gap-3">
+                    <Repeat className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <dt className="text-muted-foreground">Transaction type</dt>
+                    <dd className="ml-auto font-medium">{transactionType}</dd>
+                  </div>
+                )}
+                {swapPreference && (
+                  <div className="grid gap-1 rounded-lg bg-muted p-3">
+                    <dt className="text-muted-foreground">Looking to swap for</dt>
+                    <dd className="font-medium">{swapPreference}</dd>
+                  </div>
+                )}
+              </dl>
+            </CardContent>
+
+            <CardFooter className="border-t [.border-t]:pt-4">
+              <PostActions
+                postId={post.id}
+                ownerId={ownerId}
+                cookName={cookName}
+                isLiked={isLiked}
+                onLike={handleLike}
+                onRequestSwap={handleRequestSwap}
+              />
+            </CardFooter>
+          </Card>
         </div>
-
-        <PostActions
-          postId={post.id}
-          ownerId={ownerId}
-          cookName={cookName}
-          isLiked={isLiked}
-          onLike={handleLike}
-          onRequestSwap={handleRequestSwap}
-        />
-
-        <CommentSection postId={post.id} />
-      </div>
+      </main>
     </div>
   );
 }

@@ -1,6 +1,10 @@
 import { useState, useEffect } from "react";
 import { getCommentsByPostId, createComment } from "../../Services/CommentService.js";
 import { getCurrentUser } from "../../Services/AuthService.js";
+import { MessagesSquare } from "lucide-react";
+import { Button } from "../ui/button.jsx";
+import { Input } from "../ui/input.jsx";
+import { Label } from "../ui/label.jsx";
 
 export default function CommentSection({ postId }) {
   // Local state for comments and the new comment input field
@@ -70,38 +74,56 @@ export default function CommentSection({ postId }) {
   };  
 
   return (
-    <div className="comment-section">
-      <h5 className="comment-title">Discussion</h5>
+    <section className="grid gap-4" aria-labelledby="comments-heading">
+      <h2 id="comments-heading" className="flex items-center gap-2 text-lg">
+        <MessagesSquare className="size-5 text-primary" aria-hidden="true" />
+        Discussion
+      </h2>
 
-      {loading && <p>Loading comments...</p>}
+      {loading && <p className="text-sm text-muted-foreground">Loading comments...</p>}
 
-      {error && <p>{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
 
-      <div className="comment-list">
-        {comments.map((comment) => {
-          const firstName = comment.get("firstName") || "";
-          const lastName = comment.get("lastName") || "";
-          const author = `${firstName} ${lastName}`.trim() || "Anonymous";
+      {!loading && !error && comments.length === 0 && (
+        <p className="text-sm text-muted-foreground">No comments yet. Ask the cook a question!</p>
+      )}
 
-          return (
-            <div key={comment.id} className="comment-item">
-              <strong>{author}: </strong>
-              <span>{comment.get("userComment")}</span>
-            </div>
-          );
-        })}
-      </div>
+      {comments.length > 0 && (
+        <ul className="grid gap-3">
+          {comments.map((comment) => {
+            const firstName = comment.get("firstName") || "";
+            const lastName = comment.get("lastName") || "";
+            const author = `${firstName} ${lastName}`.trim() || "Anonymous";
 
-      <form onSubmit={handleSubmit} className="comment-form">
-        <input 
-          type="text" 
-          value={newComment} 
-          onInput={handleInput} 
-          placeholder="Ask a question or leave a note..." 
-          className="comment-input"
+            return (
+              <li key={comment.id} className="rounded-lg bg-muted px-3 py-2 text-sm">
+                <strong className="block font-semibold">{author}</strong>
+                <span className="text-foreground/90">{comment.get("userComment")}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <form onSubmit={handleSubmit} className="flex gap-2">
+        <Label htmlFor="comment-input" className="sr-only">
+          Add a comment
+        </Label>
+        <Input
+          id="comment-input"
+          type="text"
+          value={newComment}
+          onInput={handleInput}
+          placeholder="Ask a question or leave a note..."
         />
-        <button type="submit" className="comment-btn" disabled={!newComment.trim()}>Post</button>
+        <Button type="submit" disabled={!newComment.trim()}>
+          Post
+        </Button>
       </form>
-    </div>
+    </section>
   )
 }

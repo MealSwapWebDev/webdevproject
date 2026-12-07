@@ -6,8 +6,14 @@ import { createOrGetSwapSession } from "../../Services/SwapService.js";
 import FeedList from "./FeedList.jsx";
 import Navbar from "../Navigation/Navbar.jsx";
 import FeedMap from "../Map/FeedMap.jsx";
-import "./Feed.css";
 import { DIETARY_TAGS } from "../../constants/dietaryTags.js";
+import { Loader2, Search } from "lucide-react";
+import { Button } from "../ui/button.jsx";
+import { Input } from "../ui/input.jsx";
+import { Label } from "../ui/label.jsx";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select.jsx";
+
+const TRANSACTION_TYPES = ["Swap Only", "Sell Only", "Swap or Sell"];
 
 /**
  * The Home component, which displays the feed of meals and allows users to filter, search, like, and request swaps for meals.
@@ -76,14 +82,15 @@ function Home() {
     loadPosts();
   }, []);
 
-  // Updates filter when user selects different option
-  const handleFilterChange = (e) => {
-    setFilter(e.target.value);
+  // Updates filter when user selects different option (shadcn Select passes
+  // the selected value directly)
+  const handleFilterChange = (value) => {
+    setFilter(value);
   };
 
   // Updates transaction type when user selects different option
-  const handleTransactionChange = (e) => {
-    setTransactionType(e.target.value);
+  const handleTransactionChange = (value) => {
+    setTransactionType(value);
   };
 
   // Updates search query when user types
@@ -156,14 +163,24 @@ function Home() {
   });
 
   if (loading) {
-    return <p>Loading posts...</p>
+    return (
+      <div className="min-h-svh">
+        <Navbar />
+        <p className="flex items-center justify-center gap-2 py-24 text-muted-foreground">
+          <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+          Loading posts...
+        </p>
+      </div>
+    );
   }
 
   if (error) {
     return (
-      <div role="alert">
-        <p>{error}</p>
-        <button
+      <div className="min-h-svh">
+      <Navbar />
+      <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-4 py-24 text-center">
+        <p className="text-destructive">{error}</p>
+        <Button
           type="button"
           onClick={() => {
             setError("");
@@ -178,91 +195,114 @@ function Home() {
           }}
         >
           Try again
-        </button>
+        </Button>
+      </div>
       </div>
     );
   }
 
   return (
-    <div className="feed">
+    <div className="min-h-svh">
       <Navbar />
 
-      <h1>Campus Food Feed</h1>
-      <p>See what people are cooking around campus!</p>
-
-      <hr />
-
-      <label htmlFor="dietary-filter">Filter Meals: </label>
-
-      <select id="dietary-filter" value={filter} onChange={handleFilterChange}>
-        <option value="All">All</option>
-        {DIETARY_TAGS.map((tag) => (
-          <option key={tag} value={tag}>{tag}</option>
-        ))}
-      </select>
-
-      <br />
-
-      <label htmlFor="transaction-filter">Transaction Type: </label>
-
-      <select id="transaction-filter" value={transactionType} onChange={handleTransactionChange}>
-        <option value="All">All</option>
-        <option value="Swap Only">Swap Only</option>
-        <option value="Sell Only">Sell Only</option>
-        <option value="Swap or Sell">Swap or Sell</option>
-      </select>
-
-      <br />
-      <hr />
-
-      <label htmlFor="meal-search">Search Meals or Cooks: </label>
-
-      <input
-        id="meal-search"
-        type="text"
-        value={query}
-        onChange={handleSearchChange}
-        placeholder="Search"
-      />
-
-      <hr />
-
-      <div
-        className="feed-layout"
-        ref={layoutRef}
-        style={{ "--map-pane-height": `${mapPaneHeight}px` }}
-      >
-        <div className="feed-map-pane">
-          <FeedMap
-            posts={filteredMeals}
-            hoveredPostId={hoveredPostId}
-            onHoverPost={setHoveredPostId}
-            selectedPostId={selectedPostId}
-            onSelectPost={setSelectedPostId}
-          />
+      <main className="mx-auto w-full max-w-[1760px] px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mb-5">
+          <h1>Forkful Feed</h1>
+          <p className="mt-1 text-muted-foreground">See what people are cooking around campus!</p>
         </div>
 
+        {/* Filter toolbar */}
+        <div className="flex flex-wrap items-end gap-4 rounded-xl border bg-card p-4 shadow-sm">
+          <div className="grid gap-1.5">
+            <Label htmlFor="dietary-filter">Filter Meals</Label>
+            <Select value={filter} onValueChange={handleFilterChange}>
+              <SelectTrigger id="dietary-filter" className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="All">All</SelectItem>
+                {DIETARY_TAGS.map((tag) => (
+                  <SelectItem key={tag} value={tag}>{tag}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="grid gap-1.5">
+            <Label htmlFor="transaction-filter">Transaction Type</Label>
+            <Select value={transactionType} onValueChange={handleTransactionChange}>
+              <SelectTrigger id="transaction-filter" className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="All">All</SelectItem>
+                {TRANSACTION_TYPES.map((type) => (
+                  <SelectItem key={type} value={type}>{type}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="grid min-w-56 flex-1 gap-1.5">
+            <Label htmlFor="meal-search">Search Meals or Cooks</Label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                id="meal-search"
+                type="text"
+                value={query}
+                onChange={handleSearchChange}
+                placeholder="Search"
+                className="pl-9"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Airbnb-style split: cards left, sticky map right. Below 900px the
+            map stacks on top with a draggable divider (--map-pane-height). */}
         <div
-          className="feed-resize-handle"
-          onPointerDown={handleResizeStart}
-          role="separator"
-          aria-orientation="horizontal"
-          aria-label="Resize map and card list"
-        />
+          className="mt-6 flex flex-col gap-4 min-[900px]:grid min-[900px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] min-[900px]:items-start min-[900px]:gap-6"
+          ref={layoutRef}
+          style={{ "--map-pane-height": `${mapPaneHeight}px` }}
+        >
+          <div className="relative isolate z-0 h-(--map-pane-height) min-h-40 w-full min-[900px]:sticky min-[900px]:top-20 min-[900px]:order-2 min-[900px]:h-[calc(100svh-6.5rem)] min-[900px]:min-h-[420px]">
+            <FeedMap
+              posts={filteredMeals}
+              hoveredPostId={hoveredPostId}
+              onHoverPost={setHoveredPostId}
+              selectedPostId={selectedPostId}
+              onSelectPost={setSelectedPostId}
+            />
+          </div>
 
-        <div className="feed-posts-pane">
-          <FeedList
-            meals={filteredMeals}
-            likes={likes}
-            onLike={handleLike}
-            onRequestSwap={handleSwapRequest}
-            hoveredPostId={hoveredPostId}
-            onHoverPost={setHoveredPostId}
-            selectedPostId={selectedPostId}
-          />
+          <div
+            className="-my-2 flex h-4 w-full cursor-row-resize touch-none items-center justify-center min-[900px]:hidden"
+            onPointerDown={handleResizeStart}
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize map and card list"
+          >
+            <span className="h-1 w-12 rounded-full bg-border" aria-hidden="true" />
+          </div>
+
+          <div className="min-w-0 min-[900px]:order-1">
+            <FeedList
+              meals={filteredMeals}
+              likes={likes}
+              onLike={handleLike}
+              onRequestSwap={handleSwapRequest}
+              hoveredPostId={hoveredPostId}
+              onHoverPost={setHoveredPostId}
+              selectedPostId={selectedPostId}
+            />
+          </div>
         </div>
-      </div>
-  </div>
+      </main>
+    </div>
   );
 }
 

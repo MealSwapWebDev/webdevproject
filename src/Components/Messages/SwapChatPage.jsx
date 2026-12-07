@@ -4,6 +4,8 @@ import Parse from "parse";
 import Navbar from "../Navigation/Navbar.jsx";
 import SwapMap from "../Map/SwapMap.jsx";
 import MessageThread from "./MessageThread.jsx";
+import TransactionBadge from "../Shared/TransactionBadge.jsx";
+import { Card, CardContent, CardDescription, CardHeader } from "../ui/card.jsx";
 import {
   getSwapSessionById,
   confirmMeetup,
@@ -11,7 +13,9 @@ import {
   getOtherParticipantId,
 } from "../../Services/SwapService.js";
 import { setUserLocation, getUserLocationByUserId } from "../../Services/LocationService.js";
-import "./Messages.css";
+import ChatHeader from "./ChatHeader.jsx";
+import { Loader2, MapPin } from "lucide-react";
+import { Button } from "../ui/button.jsx";
 
 export default function SwapChatPage() {
   const { swapId } = useParams();
@@ -95,19 +99,26 @@ export default function SwapChatPage() {
 
   if (loading) {
     return (
-      <div className="swap-chat-page">
+      <div className="min-h-svh">
         <Navbar />
-        <p>Loading chat...</p>
+        <p className="flex items-center justify-center gap-2 py-24 text-muted-foreground">
+          <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+          Loading chat...
+        </p>
       </div>
     );
   }
 
   if (error || !session) {
     return (
-      <div className="swap-chat-page">
+      <div className="min-h-svh">
         <Navbar />
-        <p role="alert">{error || "Chat not found."}</p>
-        <Link to="/messages">Back to messages</Link>
+        <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-24 text-center">
+          <p role="alert" className="text-destructive">{error || "Chat not found."}</p>
+          <Button asChild variant="outline">
+            <Link to="/messages">Back to messages</Link>
+          </Button>
+        </div>
       </div>
     );
   }
@@ -115,33 +126,52 @@ export default function SwapChatPage() {
   const post = session.get("post");
   const otherUserName = getOtherParticipantName(session, currentUser && currentUser.id);
   const otherUserId = getOtherParticipantId(session, currentUser && currentUser.id);
+  const postTitle = post ? post.get("title") || "a meal post" : "a meal post";
 
   return (
-    <div className="swap-chat-page">
+    <div className="min-h-svh">
       <Navbar />
 
-      <Link to="/messages">&larr; Back to messages</Link>
+      <main className="mx-auto grid w-full max-w-3xl gap-4 px-4 py-6 sm:px-6">
+        <h1 className="sr-only">Swap chat with {otherUserName}</h1>
 
-      <h2>Swap chat with {otherUserName}</h2>
-      <p className="swap-chat-subtitle">
-        About: {post ? post.get("title") || "a meal post" : "a meal post"}
-      </p>
+        <div className="rounded-xl border bg-card px-4 py-3 shadow-sm">
+          <ChatHeader
+            otherUserId={otherUserId}
+            otherUserName={otherUserName}
+            subtitle={`Swap chat · ${postTitle}`}
+            action={post && <TransactionBadge type={post.get("transactionType")} />}
+          />
+        </div>
 
-      <SwapMap
-        myLocation={myLocation}
-        otherUserName={otherUserName}
-        otherLocation={otherLocation}
-        meetup={meetup}
-        onSetMyLocation={handleSetMyLocation}
-        onConfirmMeetup={handleConfirmMeetup}
-      />
+        <Card className="gap-4">
+          <CardHeader>
+            <h2 className="flex items-center gap-2 text-base">
+              <MapPin className="size-4 text-primary" aria-hidden="true" />
+              Meetup spot
+            </h2>
+            <CardDescription>About: {postTitle}</CardDescription>
+          </CardHeader>
 
-      {/* Same thread as the two users' direct messages (/messages/dm/:otherUserId). */}
-      {otherUserId ? (
-        <MessageThread key={otherUserId} otherUserId={otherUserId} otherUserName={otherUserName} />
-      ) : (
-        <p role="alert">Messaging isn't available for this chat.</p>
-      )}
+          <CardContent>
+            <SwapMap
+              myLocation={myLocation}
+              otherUserName={otherUserName}
+              otherLocation={otherLocation}
+              meetup={meetup}
+              onSetMyLocation={handleSetMyLocation}
+              onConfirmMeetup={handleConfirmMeetup}
+            />
+          </CardContent>
+        </Card>
+
+        {/* Same thread as the two users' direct messages (/messages/dm/:otherUserId). */}
+        {otherUserId ? (
+          <MessageThread key={otherUserId} otherUserId={otherUserId} otherUserName={otherUserName} />
+        ) : (
+          <p role="alert" className="text-sm text-destructive">Messaging isn't available for this chat.</p>
+        )}
+      </main>
     </div>
   );
 }

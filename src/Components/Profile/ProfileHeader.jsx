@@ -8,6 +8,14 @@ import {
 } from "../../Services/UserProfileService.js";
 import { getFollowCounts, isFollowing, followUser, unfollowUser } from "../../Services/FollowService.js";
 import ImageCropModal from "../Shared/ImageCropModal.jsx";
+import PhotoDropzone from "../Shared/PhotoDropzone.jsx";
+import UserAvatar from "../Shared/UserAvatar.jsx";
+import { Loader2, Pencil, UserCheck, UserPlus } from "lucide-react";
+import { Button } from "../ui/button.jsx";
+import { Card, CardContent } from "../ui/card.jsx";
+import { Input } from "../ui/input.jsx";
+import { Label } from "../ui/label.jsx";
+import { Textarea } from "../ui/textarea.jsx";
 
 // Builds a display name from a UserProfile row, falling back to its
 // username, then to a generic placeholder.
@@ -86,7 +94,8 @@ export default function ProfileHeader({ userId, viewerId }) {
   }, [userId, viewerId, isOwnProfile]);
 
   // Preview the newly-picked avatar file, same pattern as CreatePost's
-  // meal-photo preview.
+  // meal-photo preview (setting state in the effect is intentional there too).
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!editAvatarFile) {
       setEditAvatarPreview("");
@@ -100,6 +109,7 @@ export default function ProfileHeader({ userId, viewerId }) {
       URL.revokeObjectURL(previewUrl);
     };
   }, [editAvatarFile]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const handleFollowToggle = async () => {
     if (!viewerId || isOwnProfile || followBusy) return;
@@ -170,109 +180,144 @@ export default function ProfileHeader({ userId, viewerId }) {
   };
 
   if (loading) {
-    return <p>Loading profile...</p>;
+    return (
+      <p className="flex items-center gap-2 py-10 text-muted-foreground">
+        <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+        Loading profile...
+      </p>
+    );
   }
 
   const displayName = getDisplayName(profile);
+  const avatarUrl = profile?.get("avatarUrl");
 
   return (
-    <div>
-      <img
-        src={profile?.get("avatarUrl") || "temp/path"}
-        alt={`${displayName} profile picture`}
-        style={{ width: "100px", height: "100px", borderRadius: "50%", objectFit: "cover" }}
-      />
-      <h1>{displayName}</h1>
+    <Card>
+      <CardContent className="flex flex-col gap-6 sm:flex-row sm:items-start">
+        <UserAvatar name={displayName} src={avatarUrl} size="lg" className="ring-4 ring-secondary" />
 
-      {profile?.get("bio") && <p>{profile.get("bio")}</p>}
+        <div className="grid min-w-0 flex-1 gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-2xl">{displayName}</h1>
 
-      <p>
-        <strong>{counts.followerCount}</strong> Followers · <strong>{counts.followingCount}</strong> Following
-      </p>
+            {!isOwnProfile && viewerId && (
+              <Button
+                type="button"
+                variant={following ? "outline" : "default"}
+                onClick={handleFollowToggle}
+                disabled={followBusy}
+              >
+                {following ? <UserCheck aria-hidden="true" /> : <UserPlus aria-hidden="true" />}
+                {following ? "Unfollow" : "Follow"}
+              </Button>
+            )}
 
-      {!isOwnProfile && viewerId && (
-        <button type="button" onClick={handleFollowToggle} disabled={followBusy}>
-          {following ? "Unfollow" : "Follow"}
-        </button>
-      )}
+            {isOwnProfile && !isEditing && (
+              <Button type="button" variant="outline" onClick={startEditing}>
+                <Pencil aria-hidden="true" />
+                Edit Profile
+              </Button>
+            )}
+          </div>
 
-      {isOwnProfile && !isEditing && (
-        <button type="button" onClick={startEditing}>
-          Edit Profile
-        </button>
-      )}
+          {profile?.get("bio") && <p className="text-foreground/90">{profile.get("bio")}</p>}
 
-      {isOwnProfile && isEditing && (
-        <form onSubmit={handleProfileSave} className="edit-profile-form">
-          <label htmlFor="edit-avatar">Profile Picture</label>
-          <input
-            id="edit-avatar"
-            type="file"
-            accept="image/*"
-            onChange={(e) => {
-              const file = e.target.files[0] || null;
-              if (file) setPendingAvatarFile(file);
-              e.target.value = "";
-            }}
-          />
+          <p className="flex gap-4 text-sm text-muted-foreground">
+            <span>
+              <strong className="text-foreground">{counts.followerCount}</strong> Followers
+            </span>
+            <span>
+              <strong className="text-foreground">{counts.followingCount}</strong> Following
+            </span>
+          </p>
 
-          {pendingAvatarFile && (
-            <ImageCropModal
-              imageFile={pendingAvatarFile}
-              aspect={1}
-              cropShape="round"
-              onCancel={() => setPendingAvatarFile(null)}
-              onConfirm={(croppedFile) => {
-                setEditAvatarFile(croppedFile);
-                setPendingAvatarFile(null);
-              }}
-            />
+          {isOwnProfile && isEditing && (
+            <form onSubmit={handleProfileSave} className="edit-profile-form mt-2 grid gap-4 rounded-xl border bg-muted/40 p-4">
+              <div className="flex flex-wrap items-center gap-4">
+                {editAvatarPreview && (
+                  <img
+                    src={editAvatarPreview}
+                    alt="New profile picture preview"
+                    className="size-20 rounded-full object-cover"
+                  />
+                )}
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-avatar">Profile Picture</Label>
+                  <PhotoDropzone
+                    id="edit-avatar"
+                    label="Choose a photo"
+                    variant="replace"
+                    onFileSelected={setPendingAvatarFile}
+                  />
+                </div>
+              </div>
+
+              {pendingAvatarFile && (
+                <ImageCropModal
+                  imageFile={pendingAvatarFile}
+                  aspect={1}
+                  cropShape="round"
+                  onCancel={() => setPendingAvatarFile(null)}
+                  onConfirm={(croppedFile) => {
+                    setEditAvatarFile(croppedFile);
+                    setPendingAvatarFile(null);
+                  }}
+                />
+              )}
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-first-name">First Name</Label>
+                  <Input
+                    id="edit-first-name"
+                    type="text"
+                    value={editFirstName}
+                    onChange={(e) => setEditFirstName(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-last-name">Last Name</Label>
+                  <Input
+                    id="edit-last-name"
+                    type="text"
+                    value={editLastName}
+                    onChange={(e) => setEditLastName(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="edit-bio">Bio</Label>
+                <Textarea
+                  id="edit-bio"
+                  value={editBio}
+                  onChange={(e) => setEditBio(e.target.value)}
+                  placeholder="Tell people a bit about yourself"
+                />
+              </div>
+
+              {editError && (
+                <p role="alert" className="text-sm text-destructive">
+                  {editError}
+                </p>
+              )}
+
+              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <Button type="button" variant="outline" onClick={() => setIsEditing(false)} disabled={savingProfile}>
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={savingProfile}>
+                  {savingProfile && <Loader2 className="animate-spin" aria-hidden="true" />}
+                  {savingProfile ? "Saving..." : "Save"}
+                </Button>
+              </div>
+            </form>
           )}
-
-          {editAvatarPreview && (
-            <img
-              src={editAvatarPreview}
-              alt="New profile picture preview"
-              style={{ width: "100px", height: "100px", borderRadius: "50%", objectFit: "cover" }}
-            />
-          )}
-
-          <label htmlFor="edit-first-name">First Name</label>
-          <input
-            id="edit-first-name"
-            type="text"
-            value={editFirstName}
-            onChange={(e) => setEditFirstName(e.target.value)}
-            required
-          />
-
-          <label htmlFor="edit-last-name">Last Name</label>
-          <input
-            id="edit-last-name"
-            type="text"
-            value={editLastName}
-            onChange={(e) => setEditLastName(e.target.value)}
-            required
-          />
-
-          <label htmlFor="edit-bio">Bio</label>
-          <textarea
-            id="edit-bio"
-            value={editBio}
-            onChange={(e) => setEditBio(e.target.value)}
-            placeholder="Tell people a bit about yourself"
-          />
-
-          {editError && <p role="alert">{editError}</p>}
-
-          <button type="submit" disabled={savingProfile}>
-            {savingProfile ? "Saving..." : "Save"}
-          </button>
-          <button type="button" onClick={() => setIsEditing(false)} disabled={savingProfile}>
-            Cancel
-          </button>
-        </form>
-      )}
-    </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

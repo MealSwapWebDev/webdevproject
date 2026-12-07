@@ -1,111 +1,116 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/*
+ * Forkful design system: "Herb Garden".
+ * Every color, radius and font used across the app is defined once here as a
+ * shadcn/ui CSS variable and exposed to Tailwind through @theme below
+ * (bg-primary, text-muted-foreground, rounded-lg, ...). Components should use
+ * these tokens, never hard-coded colors. Light theme only.
+ */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --radius: 0.75rem;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --background: oklch(0.970 0.010 93.6);          /* #F7F5EE cream page */
+  --foreground: oklch(0.272 0.021 153.3);         /* #1F2A22 */
+  --card: oklch(1 0 0);                           /* white */
+  --card-foreground: oklch(0.272 0.021 153.3);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.272 0.021 153.3);
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --primary: oklch(0.529 0.106 154.4);            /* #2F7D4F basil green */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.953 0.012 157.0);          /* #E9F2EC soft green */
+  --secondary-foreground: oklch(0.438 0.088 154.1);
+  --muted: oklch(0.945 0.012 96.4);               /* #EFEDE4 */
+  --muted-foreground: oklch(0.535 0.015 159.6);   /* #66706A */
+  --accent: oklch(0.953 0.012 157.0);             /* hover / ghost states */
+  --accent-foreground: oklch(0.438 0.088 154.1);
+  --destructive: oklch(0.553 0.174 38.4);         /* #C2410C */
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+  --border: oklch(0.912 0.014 97.5);              /* #E4E2D8 */
+  --input: oklch(0.912 0.014 97.5);
+  --ring: oklch(0.529 0.106 154.4);
+
+  /* Transaction-type badges */
+  --swap: oklch(0.942 0.020 154.9);               /* "Swap Only" */
+  --swap-foreground: oklch(0.438 0.088 154.1);
+  --sell: oklch(0.954 0.039 87.6);                /* "Sell Only" (saffron) */
+  --sell-foreground: oklch(0.514 0.108 76.1);
+  --both: oklch(0.941 0.006 239.8);               /* "Swap or Sell" (slate) */
+  --both-foreground: oklch(0.392 0.024 246.1);
+
+  /* Map pins (swap map: you / them / halfway / meetup) */
+  --chart-1: oklch(0.546 0.215 262.9);
+  --chart-2: oklch(0.577 0.215 27.3);
+  --chart-3: oklch(0.529 0.106 154.4);
+  --chart-4: oklch(0.558 0.252 302.3);
+
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, "Segoe UI", Roboto, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-swap: var(--swap);
+  --color-swap-foreground: var(--swap-foreground);
+  --color-sell: var(--sell);
+  --color-sell-foreground: var(--sell-foreground);
+  --color-both: var(--both);
+  --color-both-foreground: var(--both-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  body {
+    @apply min-h-svh bg-background font-sans text-foreground antialiased;
   }
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+  h1 {
+    @apply text-3xl font-semibold tracking-tight;
   }
-}
 
-body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+  h2 {
+    @apply text-2xl font-semibold tracking-tight;
   }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+
+  h3 {
+    @apply text-lg font-semibold;
   }
-}
-p {
-  margin: 0;
-}
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+  h4,
+  h5 {
+    @apply text-base font-semibold;
+  }
 }

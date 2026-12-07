@@ -1,8 +1,17 @@
 import { useState, useEffect, useCallback } from "react";
 import Cropper from "react-easy-crop";
-import CreatePostModal from "../CreatePost/CreatePostModal.jsx";
+import { Loader2 } from "lucide-react";
 import { getCroppedImageFile } from "../../utils/cropImage.js";
-import "./ImageCropModal.css";
+import { Button } from "../ui/button.jsx";
+import { Label } from "../ui/label.jsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog.jsx";
 
 // A reusable crop step dropped in front of any photo upload: lets the user
 // drag/zoom to choose exactly what gets uploaded, instead of the raw file
@@ -20,7 +29,9 @@ export default function ImageCropModal({ imageFile, aspect, cropShape = "rect", 
   // an effect) matters here: React StrictMode mounts effects, tears them
   // down, then mounts them again, so a cleanup-only effect would revoke the
   // one-and-only URL without anything recreating it — the image would then
-  // fail to load, rendering as solid black.
+  // fail to load, rendering as solid black. That's why setting state in this
+  // effect is intentional.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const previewUrl = URL.createObjectURL(imageFile);
     setImageSrc(previewUrl);
@@ -29,6 +40,7 @@ export default function ImageCropModal({ imageFile, aspect, cropShape = "rect", 
       URL.revokeObjectURL(previewUrl);
     };
   }, [imageFile]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const handleCropComplete = useCallback((_croppedArea, pixelCrop) => {
     setCroppedAreaPixels(pixelCrop);
@@ -57,11 +69,16 @@ export default function ImageCropModal({ imageFile, aspect, cropShape = "rect", 
   };
 
   return (
-    <CreatePostModal isOpen onClose={onCancel}>
-      <div className="image-crop-modal">
-        <h2>Adjust your photo</h2>
+    // Always open while mounted; any close request (overlay click, Escape, X)
+    // cancels the crop, same as the old modal's overlay click.
+    <Dialog open onOpenChange={(open) => !open && onCancel()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Adjust your photo</DialogTitle>
+          <DialogDescription>Drag to reposition and use the slider to zoom.</DialogDescription>
+        </DialogHeader>
 
-        <div className="image-crop-area">
+        <div className="relative h-80 w-full overflow-hidden rounded-lg bg-black">
           {imageSrc && (
             <Cropper
               image={imageSrc}
@@ -76,28 +93,36 @@ export default function ImageCropModal({ imageFile, aspect, cropShape = "rect", 
           )}
         </div>
 
-        <label htmlFor="crop-zoom">Zoom</label>
-        <input
-          id="crop-zoom"
-          type="range"
-          min={1}
-          max={3}
-          step={0.1}
-          value={zoom}
-          onChange={(e) => setZoom(Number(e.target.value))}
-        />
-
-        {error && <p role="alert">{error}</p>}
-
-        <div className="image-crop-actions">
-          <button type="button" onClick={handleConfirm} disabled={saving}>
-            {saving ? "Cropping..." : "Use Photo"}
-          </button>
-          <button type="button" onClick={onCancel} disabled={saving}>
-            Cancel
-          </button>
+        <div className="grid gap-2">
+          <Label htmlFor="crop-zoom">Zoom</Label>
+          <input
+            id="crop-zoom"
+            type="range"
+            min={1}
+            max={3}
+            step={0.1}
+            value={zoom}
+            onChange={(e) => setZoom(Number(e.target.value))}
+            className="w-full accent-primary"
+          />
         </div>
-      </div>
-    </CreatePostModal>
+
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
+            Cancel
+          </Button>
+          <Button type="button" onClick={handleConfirm} disabled={saving}>
+            {saving && <Loader2 className="animate-spin" aria-hidden="true" />}
+            {saving ? "Cropping..." : "Use Photo"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
