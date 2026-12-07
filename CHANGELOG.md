@@ -10,6 +10,7 @@
 - TransactionBadge with a distinct badge style per transaction type (Swap Only / Sell Only / Swap or Sell)
 - PhotoDropzone upload area with preview, shared by Create Post and Edit Profile
 - InvalidateMapSize helper so maps inside dialogs render at the correct size
+- UserAvatar (photo or initials) and ChatHeader shared components
 - Empty states for "no meals match your filters" and "no comments yet"
 
 **Changed**
@@ -20,7 +21,8 @@
 - Create Post opens in a shadcn Dialog with a sectioned form, upload area, spinners and clearer errors (same fields, validation and submit logic)
 - Image crop step is a nested shadcn Dialog
 - Post detail page and swap chat header/map restyled with Card, Badge and Button
-- Navbar, Profile, Login/Register restyled to match; Messages pages keep their layout with the new colors and font
+- Navbar, Profile, Login/Register restyled to match
+- Messages redesigned in an Instagram-DM style: conversations and swap chats as rounded card rows with avatars, last-message preview and time; chats in a card with a header bar (avatar, name, profile link), grouped bubbles and a rounded composer with a send button
 - Maps are isolated (z-0) so dialogs, dropdowns and the navbar always render above them
 
 **Fixed**
@@ -31,7 +33,7 @@
 **Removed**
 
 - Vite template CSS (App.css, purple template variables, the fixed-width #root column)
-- CreatePostModal and the unused CreatePost.css, Feed.css, PostDetail.css, Profile.css, Navbar.module.css, ImageCropModal.css, LocationPicker.css and LocationConfirmMap.css
+- CreatePostModal and the unused CreatePost.css, Feed.css, PostDetail.css, Profile.css, Navbar.module.css, ImageCropModal.css, LocationPicker.css, LocationConfirmMap.css and Messages.css
 
 ## v0.4.0 - 2026-12-06
 

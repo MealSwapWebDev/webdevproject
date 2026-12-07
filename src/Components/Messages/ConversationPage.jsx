@@ -4,7 +4,8 @@ import Navbar from "../Navigation/Navbar.jsx";
 import MessageThread from "./MessageThread.jsx";
 import { getCurrentUser } from "../../Services/AuthService.js";
 import { getUserProfile } from "../../Services/UserProfileService.js";
-import "./Messages.css";
+import ChatHeader from "./ChatHeader.jsx";
+import { Button } from "../ui/button.jsx";
 
 /**
  * A direct-message conversation with one other user (/messages/dm/:otherUserId).
@@ -47,19 +48,29 @@ export default function ConversationPage() {
   const otherUserName = nameFromLink || profileName || "Unknown user";
 
   return (
-    <div className="conversation-page">
+    <div className="min-h-svh">
       <Navbar />
 
-      <Link to="/messages">&larr; Back to messages</Link>
-
-      {isSelf ? (
-        <p role="alert">You can't message yourself.</p>
-      ) : (
-        <>
-          <h2>Chat with {otherUserName}</h2>
-          <MessageThread key={otherUserId} otherUserId={otherUserId} otherUserName={otherUserName} />
-        </>
-      )}
+      <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6">
+        {isSelf ? (
+          <div className="flex flex-col items-center gap-4 py-16 text-center">
+            <p role="alert" className="text-destructive">You can't message yourself.</p>
+            <Button asChild variant="outline">
+              <Link to="/messages">Back to messages</Link>
+            </Button>
+          </div>
+        ) : (
+          <>
+            <h1 className="sr-only">Chat with {otherUserName}</h1>
+            <MessageThread
+              key={otherUserId}
+              otherUserId={otherUserId}
+              otherUserName={otherUserName}
+              header={<ChatHeader otherUserId={otherUserId} otherUserName={otherUserName} subtitle="Direct message" />}
+            />
+          </>
+        )}
+      </main>
     </div>
   );
 }

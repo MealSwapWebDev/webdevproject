@@ -9,6 +9,7 @@ import {
 import { getFollowCounts, isFollowing, followUser, unfollowUser } from "../../Services/FollowService.js";
 import ImageCropModal from "../Shared/ImageCropModal.jsx";
 import PhotoDropzone from "../Shared/PhotoDropzone.jsx";
+import UserAvatar from "../Shared/UserAvatar.jsx";
 import { Loader2, Pencil, UserCheck, UserPlus } from "lucide-react";
 import { Button } from "../ui/button.jsx";
 import { Card, CardContent } from "../ui/card.jsx";
@@ -189,31 +190,11 @@ export default function ProfileHeader({ userId, viewerId }) {
 
   const displayName = getDisplayName(profile);
   const avatarUrl = profile?.get("avatarUrl");
-  const initials = displayName
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
   return (
     <Card>
       <CardContent className="flex flex-col gap-6 sm:flex-row sm:items-start">
-        {avatarUrl ? (
-          <img
-            src={avatarUrl}
-            alt={`${displayName} profile picture`}
-            className="size-24 shrink-0 rounded-full object-cover ring-4 ring-secondary"
-          />
-        ) : (
-          <div
-            className="flex size-24 shrink-0 items-center justify-center rounded-full bg-secondary text-2xl font-semibold text-secondary-foreground"
-            role="img"
-            aria-label={`${displayName} profile picture`}
-          >
-            {initials}
-          </div>
-        )}
+        <UserAvatar name={displayName} src={avatarUrl} size="lg" className="ring-4 ring-secondary" />
 
         <div className="grid min-w-0 flex-1 gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
