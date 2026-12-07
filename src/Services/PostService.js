@@ -17,6 +17,7 @@ export const createPost = async ({
   prepDate,
   transactionType,
   swapPreference,
+  price, // Dollar amount the cook wants for the meal; only meaningful when transactionType includes selling.
 }) => {
   if (!userId) {
     throw new Error("userId is required to create a post.");
@@ -36,6 +37,10 @@ export const createPost = async ({
     transactionType,
     swapPreference,
   });
+
+  if (price != null && price !== "") {
+    post.set("price", Number(price));
+  }
 
   if (geoLocation) {
     post.set("geoLocation", new Parse.GeoPoint(geoLocation.lat, geoLocation.lng));
