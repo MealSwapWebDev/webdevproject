@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import Parse from "parse";
-import { getAllPosts } from "../../Services/PostService.js";
+import { getAllPosts, likePost, unlikePost } from "../../Services/PostService.js";
 import { createOrGetSwapSession } from "../../Services/SwapService.js";
 import FeedList from "./FeedList.jsx";
 import Navbar from "../Navigation/Navbar.jsx";
@@ -25,9 +25,8 @@ function Home() {
   // State variables
   const [posts, setPosts] = useState([]);
   const [filter, setFilter] = useState("All");
-  const [transactionType, setTransactionType] = useState("All"); 
+  const [transactionType, setTransactionType] = useState("All");
   const [query, setQuery] = useState("");
-  const [likes, setLikes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [hoveredPostId, setHoveredPostId] = useState(null);
@@ -98,12 +97,43 @@ function Home() {
     setQuery(e.target.value);
   };
 
-  // Adds/removes post from user's liked posts
-  const handleLike = (postId) => {
-    if (likes.includes(postId)) {
-      setLikes(likes.filter((id) => id !== postId));
-    } else {
-      setLikes([...likes, postId]);
+  // Adds/removes post from user's liked posts. Persisted on the Post
+  // itself (likedBy array), not just local state, so it survives a reload.
+  const handleLike = async (postId) => {
+    const currentUser = Parse.User.current();
+
+    if (!currentUser) {
+      alert("Please log in to like a post.");
+      return;
+    }
+
+    const post = posts.find((p) => p.id === postId);
+    if (!post) return;
+
+    const likedBy = post.get("likedBy") || [];
+    const alreadyLiked = likedBy.includes(currentUser.id);
+
+    try {
+      if (alreadyLiked) {
+        await unlikePost(postId, currentUser.id);
+      } else {
+        await likePost(postId, currentUser.id);
+      }
+
+      setPosts((prevPosts) =>
+        prevPosts.map((p) => {
+          if (p.id !== postId) return p;
+
+          const updatedLikedBy = alreadyLiked
+            ? likedBy.filter((id) => id !== currentUser.id)
+            : [...likedBy, currentUser.id];
+          p.set("likedBy", updatedLikedBy);
+          return p;
+        })
+      );
+    } catch (likeError) {
+      console.error("Error updating like:", likeError);
+      alert("Could not update like. Please try again.");
     }
   };
 
@@ -161,6 +191,11 @@ function Home() {
 
     return true;
   });
+
+  const currentUserId = Parse.User.current()?.id;
+  const likes = currentUserId
+    ? posts.filter((post) => (post.get("likedBy") || []).includes(currentUserId)).map((post) => post.id)
+    : [];
 
   if (loading) {
     return (

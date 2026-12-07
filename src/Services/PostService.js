@@ -109,3 +109,29 @@ export const getPostsByProfile = (userId) => {
     .descending("createdAt")
     .find();
 };
+
+// UPDATE - like/unlike a post. Uses Parse's atomic addUnique/remove array
+// ops (rather than reading likedBy, editing it locally, and saving the
+// whole array back) so two people liking the same post around the same
+// time can't silently drop one of the likes.
+export const likePost = (postId, userId) => {
+  if (!postId || !userId) {
+    throw new Error("postId and userId are both required.");
+  }
+
+  const post = Post.createWithoutData(postId);
+  post.addUnique("likedBy", userId);
+
+  return post.save();
+};
+
+export const unlikePost = (postId, userId) => {
+  if (!postId || !userId) {
+    throw new Error("postId and userId are both required.");
+  }
+
+  const post = Post.createWithoutData(postId);
+  post.remove("likedBy", userId);
+
+  return post.save();
+};
