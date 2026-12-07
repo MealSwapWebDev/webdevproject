@@ -10,6 +10,7 @@ import { getFollowCounts, isFollowing, followUser, unfollowUser } from "../../Se
 import ImageCropModal from "../Shared/ImageCropModal.jsx";
 import PhotoDropzone from "../Shared/PhotoDropzone.jsx";
 import UserAvatar from "../Shared/UserAvatar.jsx";
+import FollowListDialog from "./FollowListDialog.jsx";
 import { Loader2, Pencil, UserCheck, UserPlus } from "lucide-react";
 import { Button } from "../ui/button.jsx";
 import { Card, CardContent } from "../ui/card.jsx";
@@ -45,6 +46,9 @@ export default function ProfileHeader({ userId, viewerId }) {
   const [pendingAvatarFile, setPendingAvatarFile] = useState(null);
   const [savingProfile, setSavingProfile] = useState(false);
   const [editError, setEditError] = useState("");
+
+  // Which follow list dialog (if any) is open: "followers", "following", or null.
+  const [followListMode, setFollowListMode] = useState(null);
 
   const isOwnProfile = Boolean(viewerId && userId && viewerId === userId);
 
@@ -223,13 +227,28 @@ export default function ProfileHeader({ userId, viewerId }) {
           {profile?.get("bio") && <p className="text-foreground/90">{profile.get("bio")}</p>}
 
           <p className="flex gap-4 text-sm text-muted-foreground">
-            <span>
+            <button
+              type="button"
+              onClick={() => setFollowListMode("followers")}
+              className="hover:underline"
+            >
               <strong className="text-foreground">{counts.followerCount}</strong> Followers
-            </span>
-            <span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setFollowListMode("following")}
+              className="hover:underline"
+            >
               <strong className="text-foreground">{counts.followingCount}</strong> Following
-            </span>
+            </button>
           </p>
+
+          <FollowListDialog
+            userId={userId}
+            mode={followListMode}
+            open={Boolean(followListMode)}
+            onOpenChange={(isOpen) => setFollowListMode(isOpen ? followListMode : null)}
+          />
 
           {isOwnProfile && isEditing && (
             <form onSubmit={handleProfileSave} className="edit-profile-form mt-2 grid gap-4 rounded-xl border bg-muted/40 p-4">

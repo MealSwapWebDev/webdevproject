@@ -18,10 +18,6 @@ export default function ProfilePage() {
             <Navbar />
 
             <main className="mx-auto grid w-full max-w-4xl gap-6 px-4 py-6 sm:px-6">
-                <h1 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-                    This is the Profile Page
-                </h1>
-
                 <ProfileHeader userId={profileUserId} viewerId={currentUser?.id} />
                 <Separator />
                 <ProfileGrid userId={profileUserId} />

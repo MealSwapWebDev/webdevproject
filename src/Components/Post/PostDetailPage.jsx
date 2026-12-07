@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import Parse from "parse";
-import { getPostById } from "../../Services/PostService.js";
+import { getPostById, likePost, unlikePost } from "../../Services/PostService.js";
 import { createOrGetSwapSession } from "../../Services/SwapService.js";
 import Navbar from "../Navigation/Navbar.jsx";
 import PostActions from "../Home/PostActions.jsx";
@@ -34,7 +34,12 @@ export default function PostDetailPage() {
 
       try {
         const data = await getPostById(postId);
-        if (!cancelled) setPost(data);
+        if (!cancelled) {
+          setPost(data);
+          const currentUser = Parse.User.current();
+          const likedBy = data.get("likedBy") || [];
+          setIsLiked(Boolean(currentUser) && likedBy.includes(currentUser.id));
+        }
       } catch (loadError) {
         console.error("Error loading post:", loadError);
         if (!cancelled) setError("Could not load this post.");
@@ -50,7 +55,36 @@ export default function PostDetailPage() {
     };
   }, [postId]);
 
-  const handleLike = () => setIsLiked((prev) => !prev);
+  // Adds/removes the post from the current user's liked posts, persisted
+  // on the Post itself (likedBy array) — same pattern as Home.jsx.
+  const handleLike = async () => {
+    const currentUser = Parse.User.current();
+
+    if (!currentUser) {
+      alert("Please log in to like a post.");
+      return;
+    }
+
+    const alreadyLiked = isLiked;
+
+    try {
+      if (alreadyLiked) {
+        await unlikePost(post.id, currentUser.id);
+      } else {
+        await likePost(post.id, currentUser.id);
+      }
+
+      const likedBy = post.get("likedBy") || [];
+      const updatedLikedBy = alreadyLiked
+        ? likedBy.filter((id) => id !== currentUser.id)
+        : [...likedBy, currentUser.id];
+      post.set("likedBy", updatedLikedBy);
+      setIsLiked(!alreadyLiked);
+    } catch (likeError) {
+      console.error("Error updating like:", likeError);
+      alert("Could not update like. Please try again.");
+    }
+  };
 
   // Same swap-request flow as the feed (Home.jsx's handleSwapRequest).
   const handleRequestSwap = async (id, cookName, ownerId) => {

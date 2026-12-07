@@ -77,9 +77,12 @@ export default function CreatePost({ onCancel, onCreated }) {
 
     try {
       const result = await analyzeMealPhoto(file);
-      setTitle(result.title || "");
-      setDescription(result.description || "");
-      setDietaryTags(result.tags || []);
+      // Only fill in fields that are still empty, so adding/replacing a
+      // photo from the manual-entry form never overwrites what the user
+      // already typed.
+      setTitle((prev) => prev || result.title || "");
+      setDescription((prev) => prev || result.description || "");
+      setDietaryTags((prev) => (prev.length > 0 ? prev : result.tags || []));
     } catch (suggestError) {
       console.error("Error analyzing photo:", suggestError);
       setAnalyzeError("Could not analyze the photo automatically — fill in the details below.");
@@ -221,9 +224,9 @@ export default function CreatePost({ onCancel, onCreated }) {
       )}
 
       <form onSubmit={handleSubmit} className="grid gap-6">
-        {imagePreview && (
-          <fieldset>
-            <legend className={LEGEND_CLASS}>Meal Photo</legend>
+        <fieldset>
+          <legend className={LEGEND_CLASS}>Meal Photo</legend>
+          {imagePreview ? (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <img
                 src={imagePreview}
@@ -246,9 +249,16 @@ export default function CreatePost({ onCancel, onCreated }) {
                 )}
               </div>
             </div>
-            {cropModal}
-          </fieldset>
-        )}
+          ) : (
+            <PhotoDropzone
+              id="post-image"
+              label="Upload a Meal Photo"
+              disabled={analyzing}
+              onFileSelected={setPendingImageFile}
+            />
+          )}
+          {cropModal}
+        </fieldset>
 
         <fieldset className="grid gap-4">
           <legend className={LEGEND_CLASS}>Details</legend>
