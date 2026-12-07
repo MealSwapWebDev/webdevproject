@@ -17,7 +17,7 @@ const badgeVariants = cva(
           "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
-        // Campus Food: one variant per post transaction type (see TransactionBadge).
+        // Forkful: one variant per post transaction type (see TransactionBadge).
         swap: "bg-swap text-swap-foreground",
         sell: "bg-sell text-sell-foreground",
         both: "bg-both text-both-foreground",

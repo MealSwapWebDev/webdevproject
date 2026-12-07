@@ -46,7 +46,7 @@ const AuthRegister = () => {
     return (
         <AuthCard
             title="Register"
-            description="Join Campus Food to share and swap meals."
+            description="Join Forkful to share and swap meals."
             footer={
                 <>
                     Already have an account?

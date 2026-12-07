@@ -44,7 +44,7 @@ const AuthLogin = () => {
     return (
         <AuthCard
             title="Login"
-            description="Welcome back to Campus Food."
+            description="Welcome back to Forkful."
             footer={
                 <>
                     New here?

@@ -48,7 +48,7 @@ function Navbar() {
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <UtensilsCrossed className="size-4" aria-hidden="true" />
           </span>
-          Campus Food
+          Forkful
         </Link>
 
         <div className="flex flex-wrap items-center gap-1">

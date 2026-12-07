@@ -3,7 +3,7 @@
 @import "@fontsource-variable/plus-jakarta-sans";
 
 /*
- * Campus Food design system: "Herb Garden".
+ * Forkful design system: "Herb Garden".
  * Every color, radius and font used across the app is defined once here as a
  * shadcn/ui CSS variable and exposed to Tailwind through @theme below
  * (bg-primary, text-muted-foreground, rounded-lg, ...). Components should use
