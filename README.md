@@ -7,7 +7,7 @@ A meal-sharing web app where users post homemade food, swap or sell it, and mess
 - Matthew Oatman moatman2@nd.edu
 - Veronica Dunne vdunne@nd.edu
 
-## Features
+## Feature 6
 
 - **Create Post:** logged-in users can share a meal; new posts appear on the Home feed and the user's Profile
 - **Image Upload:** choose a photo from your files, crop and preview it, and it's stored in Back4App and shown on the feed, map and profile
