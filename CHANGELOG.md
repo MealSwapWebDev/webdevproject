@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## v0.4.0 - 2026-12-12
+## v1.0.0 - 2026-12-12
 
 **Added**
 
@@ -11,6 +11,15 @@
 - Added Message button on posts and auto-refreshing conversation pages
 - Added Tailwind CSS v4 and shadcn/ui with the "Herb Garden" theme
 - Added shared TransactionBadge, PhotoDropzone, UserAvatar and ChatHeader components
+- Added AI Autotagging when uploading an image on post creation
+- Added Vercel Deployment with continuous CI/CD
+- Added a Leaflet map to show posts in the area
+- Added filters to filter by meal type and swap type that dynamically update the feed and map
+- Added a profile page and shown a list of posts by profile
+- Added following and unfollowing between users
+- Added profile editing functionality for profile pic and description uploads
+- Added an interactive map on swap chats enabling users to see their locations and plan a meetup spot
+- Added UserProfile back4app table to allow public read of public user information and following relations
 
 **Changed**
 
