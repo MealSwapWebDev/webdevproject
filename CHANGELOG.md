@@ -1,31 +1,28 @@
 # CHANGELOG
 
-## v0.4.0 - 2026-12-06
+## v0.4.0 - 2026-12-12
 
 **Added**
 
-- Added direct messages between users with MessageService (User Story 3)
+- Added Create Post form for logged-in users; new posts show on the Home feed and the user's Profile
+- Added image upload with preview, stored in Back4App and shown on the feed, map popups and profile grid
+- Added direct messages between users with MessageService
 - Added private messages (only sender and receiver can read them)
-- Added Message button on posts and conversation page at /messages/dm/:otherUserId
-- Added auto-refresh for new messages
-- Added Tailwind CSS v4 and shadcn/ui components (User Story 4)
-- Added "Herb Garden" theme colors and font in index.css
+- Added Message button on posts and auto-refreshing conversation pages
+- Added Tailwind CSS v4 and shadcn/ui with the "Herb Garden" theme
 - Added shared TransactionBadge, PhotoDropzone, UserAvatar and ChatHeader components
 
 **Changed**
 
 - Renamed the site to Forkful
-- Changed feed to a split layout with post cards and a sticky map
+- Restyled all pages, including a split feed with a sticky map and Instagram-DM-style Messages
 - Moved Create Post into a dialog
-- Restyled post detail, swap chat, Navbar, Profile and Login/Register pages
-- Restyled Messages in an Instagram-DM style
 - Changed swap chat to show the real message thread
 - Fixed the @ import alias and lint errors
 
 **Removed**
 
-- Removed old Vite template CSS and per-page CSS files
-- Removed CreatePostModal and MessageThreadPlaceholder
+- Removed old template and per-page CSS, CreatePostModal and MessageThreadPlaceholder
 
 ## v0.3.0 - 2026-11-6
 
